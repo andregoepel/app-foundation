@@ -20,7 +20,7 @@
   </ItemGroup>
   <ItemGroup Label="Wolverine">
     <PackageVersion Include="WolverineFx.Marten" Version="6.45.0" />
-    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="6.45.0" />
+    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="7.0.1" />
   </ItemGroup>
   <ItemGroup Label="Analysis tooling">
     <PackageVersion Include="Octokit" Version="14.0.0" />
