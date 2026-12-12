@@ -26,15 +26,15 @@
       },
       "Marten": {
         "type": "Direct",
-        "requested": "[9.45.0, )",
-        "resolved": "9.45.0",
-        "contentHash": "HZL0QvGYnP6NZuxdT1KRsEtqJ2J2bVX1gHlO56XUqa9+xRW9FBSNXvJ31am1lEQeC2RmpI42AMSyLZO8LYsQUw==",
+        "requested": "[10.0.1, )",
+        "resolved": "10.0.1",
+        "contentHash": "UQKdYqSf23q4Mk9Hd3bFDC60zVLvg+GkMc//Co/qGrIrySzZ5PjhF5g/+DlEsKvxT+DNBH4ZU3qIJudRnIfF8A==",
         "dependencies": {
-          "JasperFx": "2.79.1",
-          "JasperFx.Events": "2.79.1",
+          "JasperFx": "3.24.1",
+          "JasperFx.Events": "3.24.1",
           "Microsoft.IO.RecyclableMemoryStream": "3.0.1",
-          "Weasel.Postgresql": "9.37.0",
-          "Weasel.Storage": "9.37.0"
+          "Weasel.Postgresql": "10.0.1",
+          "Weasel.Storage": "10.0.1"
         }
       },
       "Npgsql": {
@@ -51,13 +51,13 @@
       },
       "WolverineFx.Marten": {
         "type": "Direct",
-        "requested": "[6.45.0, )",
-        "resolved": "6.45.0",
-        "contentHash": "M23XUyGOGpSYjG3Afvn1q6kSfZTks0sDn0OpKVNQcFGoOWpbhh0tOqPUMSv3jFwduwWohNrzSmmI80ePH9TK/Q==",
+        "requested": "[7.0.1, )",
+        "resolved": "7.0.1",
+        "contentHash": "DlBZtXe05gL8x4FJhmko6HP/oCsqByuNHeeaPI/vqoXeE9xJyL/2JtZ4hPidqQjSB//FvKBl4r3U7eT3LtqXyw==",
         "dependencies": {
-          "Marten": "9.45.0",
-          "Weasel.Storage": "9.38.0",
-          "WolverineFx.Postgresql": "6.45.0"
+          "Marten": "10.0.1",
+          "Weasel.Storage": "10.0.2",
+          "WolverineFx.Postgresql": "7.0.1"
         }
       },
       "AndreGoepel.Marten.Identity": {
@@ -90,8 +90,8 @@
       },
       "FastExpressionCompiler": {
         "type": "Transitive",
-        "resolved": "5.4.1",
-        "contentHash": "nqMykMspK5cQd35Y8ulQzAujxCcCwZVUne32pC5xNpXqrbPCuKOPMWkKHJ3LveAZPm6dsVvump0TJ1SZ9RzfTQ=="
+        "resolved": "6.0.0",
+        "contentHash": "EvY3eiWFnSYAUd4F4zvt3VTe8z75XxfqEUW3Fp2SsM1El4rfSNzah49/DLk6VlkL5yOLHZXf6XL19HQrcgTDxg=="
       },
       "ImTools": {
         "type": "Transitive",
@@ -100,28 +100,29 @@
       },
       "JasperFx": {
         "type": "Transitive",
-        "resolved": "2.79.1",
-        "contentHash": "WLnJ5sQjpk9HooyGZnUHfFkXaivpK2t3bZzkQ8l564r0gxPhEHW5RiOAyYXAlHbwy/J/mQI5obghsn85Dw/Hkw==",
+        "resolved": "3.24.1",
+        "contentHash": "unLcnqfoYTZfQvAsriZxLIZnvbX8X0huNNWDK8vUJwDAB3OdEtxVqaPeL4QxdOtwH/WSNNjzPRUrseayVz0YjQ==",
         "dependencies": {
-          "FastExpressionCompiler": "5.4.1",
+          "FastExpressionCompiler": "6.0.0",
           "ImTools": "4.0.0",
           "Microsoft.Bcl.TimeProvider": "10.0.0",
           "Polly.Core": "8.6.5",
-          "Spectre.Console": "0.55.0"
+          "Spectre.Console": "0.55.0",
+          "System.Linq.Dynamic.Core": "1.7.4"
         }
       },
       "JasperFx.Events": {
         "type": "Transitive",
-        "resolved": "2.79.1",
-        "contentHash": "C/Lgvb+l9rpK+2x5H/SWn4qyf2ReMX9uPCjDXZdqHLygcCJNYCWfpihVfKUzHXfBqc10Oh2dgUAfd1xBi8AgLw==",
+        "resolved": "3.24.1",
+        "contentHash": "RkWHOpqk0BSF1qgxqRtp4qPyJFabLKOBNKcJGvUZZY583fw01HCkRYQlUZ+MLcxjilWC9+iT3L6gvEV6aGc0Iw==",
         "dependencies": {
-          "JasperFx": "2.79.1"
+          "JasperFx": "3.24.1"
         }
       },
       "JasperFx.SourceGenerator": {
         "type": "Transitive",
-        "resolved": "2.79.1",
-        "contentHash": "T4N6f318e7IrKgDc6lx58F5vvF6DJ0dXqDNZUF3CIofKqpkL00Vtk0nH+HSYdKB6uE77NuwLrTE1C/WdxTw0vg=="
+        "resolved": "3.24.1",
+        "contentHash": "7SQHRtvxrXK/AKU4qfbR7wJmaq2jiGsRvG2r/IXg8/Zan3Sxmkxx6MAsBR1UufhtBR2iJsJnSZExQB8NWdWd3g=="
       },
       "Microsoft.Bcl.TimeProvider": {
         "type": "Transitive",
@@ -144,8 +145,8 @@
       },
       "NetTopologySuite": {
         "type": "Transitive",
-        "resolved": "2.5.0",
-        "contentHash": "5/+2O2ADomEdUn09mlSigACdqvAf0m/pVPGtIPEPQWnyrVykYY0NlfXLIdkMgi41kvH9kNrPqYaFBTZtHYH7Xw=="
+        "resolved": "2.6.0",
+        "contentHash": "1B1OTacTd4QtFyBeuIOcThwSSLUdRZU3bSFIwM8vk36XiZlBMi3K36u74e4OqwwHRHUuJC1PhbDx4hyI266X1Q=="
       },
       "NetTopologySuite.IO.PostGis": {
         "type": "Transitive",
@@ -162,26 +163,12 @@
       },
       "Npgsql.NetTopologySuite": {
         "type": "Transitive",
-        "resolved": "9.0.4",
-        "contentHash": "7AwBLPz8EPmgAXveZ55K0Tz/9bNb8j4VI4pkTOQjyHrce8wWfAA9pefm3REidy+Kt2UFiAWef34YVi7sb/kB4A==",
+        "resolved": "11.0.0",
+        "contentHash": "zVBn87xjPtDmrGNOVyVO7IPPN1dW0l5zbgU4NaJYeTKitfPUi+ea/n0kNhZdFDxXYqe3JqXwbLyvtqZ6pAi7MQ==",
         "dependencies": {
-          "NetTopologySuite": "2.5.0",
+          "NetTopologySuite": "2.6.0",
           "NetTopologySuite.IO.PostGIS": "2.1.0",
-          "Npgsql": "9.0.4"
-        }
-      },
-      "Patched.DistributedLock.Core": {
-        "type": "Transitive",
-        "resolved": "1.0.11",
-        "contentHash": "JUDAhM5ca24AxE+3OGFYGQoPszKkEOLX7jykJgglJxam668Cf5aHmB/MOJR7/fWZPWFC0egwQ9S9yQyzrFaECA=="
-      },
-      "Patched.DistributedLock.Postgres": {
-        "type": "Transitive",
-        "resolved": "1.3.3",
-        "contentHash": "dCk328m177iENwX1TpUhoYapIAncPwYbeahz8YPb3IXMalteLl6p2w+cSmhDMptlu9zesjUGBYLmHi4Mu3X5fw==",
-        "dependencies": {
-          "Npgsql": "8.0.6",
-          "Patched.DistributedLock.Core": "[1.0.11, 1.1.0)"
+          "Npgsql": "11.0.0"
         }
       },
       "Polly.Core": {
@@ -207,63 +194,73 @@
         "resolved": "0.55.0",
         "contentHash": "GIfgOvuF8MpU52bprhwtDEtx0gmVIGOepM8bw0lH/TSMD0rg1Xp+5Y53kPG8rFVdcpbNANlhDQ5mEVVPO3/2Tg=="
       },
+      "System.Linq.Dynamic.Core": {
+        "type": "Transitive",
+        "resolved": "1.7.4",
+        "contentHash": "2VJGKUdPjA59aqv/ehvBS+oVoFQqqsiVZlbcyDmuwypgy96Ss1/b8U13Yufk0TXtzveMWAPQAfnZzH+bs1r7Vw=="
+      },
       "Weasel.Core": {
         "type": "Transitive",
-        "resolved": "9.38.0",
-        "contentHash": "0ul9MSX/BDL2MdpSATUU1VlNrNzaBiSD76laQqpTGB9Fdmf/Rcr/Led1zoNjuWrb2yC6yvPegsGiuHiiEZpLVQ==",
+        "resolved": "10.0.2",
+        "contentHash": "8vRwfnlz+KlsYOpikbNeazhvbWS5Q9Ja7YNnahq1aeAf9OEuOocjAYPUGRHjUR5XLGzplGxNaybQkGG7gbpmXg==",
         "dependencies": {
-          "JasperFx": "2.76.0"
+          "JasperFx": "3.20.1"
         }
       },
       "Weasel.Postgresql": {
         "type": "Transitive",
-        "resolved": "9.38.0",
-        "contentHash": "k5IPJ+RrUZcO8+nwdj2citHZJhGWe+nxevqtgfVFDPPzZQhI4oDYlU7MaXS9O0vDKxuLJTLFF2mS080xfZT5aw==",
+        "resolved": "10.0.2",
+        "contentHash": "BvrieH9/UTTteAdc8EdpPRD8k44yYwcMDyFqzwcpfd047yixAlKazJo/iU7Hv6IcDMsRqYsnuVv+S+leR0r1Rg==",
         "dependencies": {
-          "JasperFx.Events": "2.76.0",
-          "Npgsql": "9.0.4",
-          "Npgsql.NetTopologySuite": "9.0.4",
-          "Patched.DistributedLock.Postgres": "1.3.3",
-          "Weasel.Core": "9.38.0"
+          "JasperFx.Events": "3.20.1",
+          "Npgsql": "11.0.0",
+          "Npgsql.NetTopologySuite": "11.0.0",
+          "Weasel.Core": "10.0.2"
         }
       },
       "Weasel.Storage": {
         "type": "Transitive",
-        "resolved": "9.38.0",
-        "contentHash": "NxVOf90gt/HZVTGVL7vU6B3yPBCwVgHkb5zzMw9fSBs3QKJf1zBaDiqR7M88OYOF96gdvlS1EnxwblLHc2tg6A==",
+        "resolved": "10.0.2",
+        "contentHash": "Wpcu1XRIJ+anyYFMAHWrYql6uieH5S8R6cFcTSaPSMTVusoiiuWenLsg2E0zfaRDezPtAfI1PjNdp0QcY9sSGA==",
         "dependencies": {
-          "JasperFx.Events": "2.76.0",
-          "Weasel.Core": "9.38.0"
+          "JasperFx.Events": "3.20.1",
+          "Weasel.Core": "10.0.2"
         }
       },
       "WolverineFx": {
         "type": "Transitive",
-        "resolved": "6.45.0",
-        "contentHash": "6IRYkx0Rnmt702Z8ZwlKqI6UXuFU8AWUso3Usn7g5q4nwN91+j2DmwZmMCw7j7eeG9f9N9klFljdkkUNTZM7tw==",
+        "resolved": "7.0.1",
+        "contentHash": "VjhrMsYE84sqZJU2pfHoe8Uap+3X5ZndfCrTLadXVcs+xN3hXpizc/4/03fvUXyGxTyCizbybQ2c3SL1K5a9lg==",
         "dependencies": {
           "Cronos": "0.11.0",
-          "JasperFx": "2.79.1",
-          "JasperFx.Events": "2.79.1",
-          "JasperFx.SourceGenerator": "2.79.1",
-          "NewId": "4.0.1"
+          "JasperFx": "3.24.1",
+          "JasperFx.Events": "3.24.1",
+          "JasperFx.SourceGenerator": "3.24.1",
+          "NewId": "4.0.1",
+          "WolverineFx.Analyzers": "7.0.1"
         }
+      },
+      "WolverineFx.Analyzers": {
+        "type": "Transitive",
+        "resolved": "7.0.1",
+        "contentHash": "qc4r3mlWxjqY+RVYXY2i1GaC1d9gYEzRpVnU6jbrYyTNPPPqHuE0mLVSx3RBQ8EUvtv2UBCFm1LwDKcPAmKjIg=="
       },
       "WolverineFx.Postgresql": {
         "type": "Transitive",
-        "resolved": "6.45.0",
-        "contentHash": "CrW5VXNvGrD7wbWV12uvSV75JenWuv43GnA7D6SEA7H77vYbCiUzvJmhWrJvdGV8xSE3Zrv1p5SIdWTSJu8HbA==",
+        "resolved": "7.0.1",
+        "contentHash": "kJQnPzaZg3pIpN+hH8CMizOiiV47mXIdsZJse4Qw6SKlIoTLMYoB2bjckZ/7JUJ6aD1KCsxLkYHUTG1w2y3ocQ==",
         "dependencies": {
-          "Weasel.Postgresql": "9.38.0",
-          "WolverineFx.RDBMS": "6.45.0"
+          "Weasel.Postgresql": "10.0.2",
+          "WolverineFx.RDBMS": "7.0.1"
         }
       },
       "WolverineFx.RDBMS": {
         "type": "Transitive",
-        "resolved": "6.45.0",
-        "contentHash": "LHvWJpJ5bcBKpQ3P/ix+jiddUnQtuNQF6rK+t69aHes4viIDLckFZ4ago9rCqPS1jFcUFCo4hRZd416a+On4HA==",
+        "resolved": "7.0.1",
+        "contentHash": "cpCHPVsNE20uJuJYSvaTNqqD6nJrodapTKGrr2uivPdItwXlS+mlUT2yHyoRF/qznejmMAX+J4ZURmIwRwAFrQ==",
         "dependencies": {
-          "Weasel.Core": "9.38.0",
-          "WolverineFx": "6.45.0"
+          "Weasel.Core": "10.0.2",
+          "WolverineFx": "7.0.1"
         }
       },
       "andregoepel.appfoundation.core": {
@@ -275,10 +272,10 @@
           "AndreGoepel.Core": "[1.0.4, )",
           "AndreGoepel.Marten.Configuration": "[1.2.6, )",
           "MailKit": "[4.18.1, )",
-          "Marten": "[9.45.0, )",
+          "Marten": "[10.0.1, )",
           "Npgsql": "[10.0.3, )",
           "System.Security.Cryptography.Pkcs": "[10.0.13, )",
-          "WolverineFx.Marten": "[6.45.0, )"
+          "WolverineFx.Marten": "[7.0.1, )"
         }
       },
       "AndreGoepel.Core": {
