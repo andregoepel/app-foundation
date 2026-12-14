@@ -203,9 +203,9 @@
     {
       "id": 275805760,
       "path": ".github/workflows/ci.yml",
-      "fileSha256": "c25c32eadd12843871573fb41cddb3ddf2cc8a12649b7c843be88f7da3d98a91",
-      "sharedPath": "andregoepel/workflows/.github/workflows/ci-library.yml@main",
-      "sharedSha": "42933b4b269309c090c163608ba456ee441e5668",
+      "fileSha256": "897e92bda7016268517b781b962f42289421c53abb9811cb806a530f2748bcbe",
+      "sharedPath": "andregoepel/workflows/.github/workflows/ci-library.yml@3fb11ac7d0b25e2894565aed95f2be1acac52dc8",
+      "sharedSha": "3fb11ac7d0b25e2894565aed95f2be1acac52dc8",
       "jobs": {
         "ci / build-and-test": [
           "Restore",
@@ -223,9 +223,9 @@
     {
       "id": 307538719,
       "path": ".github/workflows/e2e.yml",
-      "fileSha256": "adfe53bace2623a43c5cb30cb97555887583b2803f4a6dc025819f6088b27655",
-      "sharedPath": "andregoepel/workflows/.github/workflows/e2e.yml@main",
-      "sharedSha": "42933b4b269309c090c163608ba456ee441e5668",
+      "fileSha256": "6939f0053b4615dffa8b611dad9f694182483c8bbb8317b0c9c6d0e01277f891",
+      "sharedPath": "andregoepel/workflows/.github/workflows/e2e.yml@3fb11ac7d0b25e2894565aed95f2be1acac52dc8",
+      "sharedSha": "3fb11ac7d0b25e2894565aed95f2be1acac52dc8",
       "jobs": {
         "e2e / end-to-end": [
           "Build E2E project",
