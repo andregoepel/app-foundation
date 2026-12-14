@@ -30,7 +30,7 @@ public sealed class MainPolicyTests
 
         // Assert
         Assert.Equal(
-            "af25a521b55eb2c186cda3ff688bd96d672ac997cf424c824bb73a97065ab256",
+            "99f795b42a4d1ae654293a022cada2858a4f646fe631218d2b94269868536335",
             fingerprint
         );
     }

@@ -11,4 +11,5 @@ jobs:
   e2e:
     uses: andregoepel/workflows/.github/workflows/e2e.yml@main
     with:
+      global-json-file: global.json
       e2e-project: tests/AndreGoepel.AppFoundation.E2ETests/AndreGoepel.AppFoundation.E2ETests.csproj
