@@ -10,6 +10,7 @@ jobs:
   ci:
     uses: andregoepel/workflows/.github/workflows/ci-library.yml@main
     with:
+      dotnet-version: "10.0.402" # keep in sync with global.json
       test-filter: "FullyQualifiedName!~E2ETests"
 
   # AndreGoepel.AppFoundation.ServiceDefaults is mirrored byte-for-byte in
