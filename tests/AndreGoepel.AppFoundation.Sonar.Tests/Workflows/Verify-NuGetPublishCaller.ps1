@@ -26,7 +26,7 @@ try {
         'uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
         'uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73'
     )) { if (-not $text.Contains($required)) { throw "Caller contract missing: $required" } }
-    if ($text -match 'workflow_dispatch:|workflow_call:|continue-on-error:|contents: write|actions: write|INSERT DISABLED') {
+    if ($text -match 'workflow_dispatch:|workflow_call:|continue-on-error:|contents: write|actions: write|INSERT PUBLICATION STEPS') {
         throw 'Unexpected trigger, permissions, bypass or unresolved insertion marker.'
     }
     $names = @(
@@ -44,7 +44,7 @@ try {
     $fragmentStart = [Array]::IndexOf($fragment, 'steps:') + 1
     $expectedFragment = ($fragment[$fragmentStart..($fragment.Length - 1)] | ForEach-Object { if ($_.Length -gt 0) { '    ' + $_ } else { '' } }) -join "`n"
     if (-not $text.Contains($expectedFragment.TrimEnd("`n"))) { throw 'Rendered fragment differs from the tested source.' }
-    if (-not $text.Contains("        if: `${{ false && always() && (steps.publish-intent.outcome != 'success' || steps.stored-outcomes.outcome == 'success') }}")) {
+    if (-not $text.Contains("        if: `${{ always() && (steps.publish-intent.outcome != 'success' || steps.stored-outcomes.outcome == 'success') }}")) {
         throw 'Caller cleanup must preserve unrecorded publication evidence.'
     }
 

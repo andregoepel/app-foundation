@@ -21,14 +21,14 @@ try {
     if (@($positions | Where-Object { $_ -lt 0 }).Count -ne 0 -or ($positions -join ',') -ne (($positions | Sort-Object) -join ',')) { throw 'Step order differs.' }
     $guards = @($lines | Where-Object { $_.StartsWith('    if:') })
     $expectedGuards = @(
-        '    if: ${{ false && success() }}', '    if: ${{ false && success() }}',
-        '    if: ${{ false && success() }}', '    if: ${{ false && success() }}',
-        '    if: ${{ false && success() }}',
-        "    if: `${{ false && always() && steps.publish-intent.outcome == 'success' }}",
-        "    if: `${{ false && always() && steps.publish-outcomes.outcome == 'success' }}",
-        "    if: `${{ false && always() && steps.verified-handoff.outputs.root != '' && (steps.publish-intent.outcome != 'success' || steps.stored-outcomes.outcome == 'success') }}"
+        '    if: ${{ success() }}', '    if: ${{ success() }}',
+        '    if: ${{ success() }}', '    if: ${{ success() }}',
+        '    if: ${{ success() }}',
+        "    if: `${{ always() && steps.publish-intent.outcome == 'success' }}",
+        "    if: `${{ always() && steps.publish-outcomes.outcome == 'success' }}",
+        "    if: `${{ always() && steps.verified-handoff.outputs.root != '' && (steps.publish-intent.outcome != 'success' || steps.stored-outcomes.outcome == 'success') }}"
     )
-    if (($guards -join "`n") -cne ($expectedGuards -join "`n")) { throw 'Disabled guards or failure-preservation ordering differ.' }
+    if (($guards -join "`n") -cne ($expectedGuards -join "`n")) { throw 'Reviewed guards or failure-preservation ordering differ.' }
     if (-not $template.Contains('uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841') -or -not $template.Contains('user: ${{ secrets.NUGET_USER }}')) { throw 'Official login contract differs.' }
     if (@($lines | Where-Object { $_ -match '^\s*(on:|continue-on-error:|retry:)' }).Count -ne 0) { throw 'Fragment cannot trigger or bypass failure.' }
     foreach ($record in @('intent', 'outcomes')) {

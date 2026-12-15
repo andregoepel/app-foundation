@@ -1,4 +1,4 @@
-# Inactive caller template. Render with Build-NuGetPublishWorkflow.ps1 for review.
+# Caller template. Render with Build-NuGetPublishWorkflow.ps1; the registered workflow must match its output.
 name: NuGet verified publication
 
 on:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   publish:
-    if: ${{ false && github.repository == 'andregoepel/app-foundation' && github.event.workflow_run.workflow_id == 388401675 && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'v') }}
+    if: ${{ github.repository == 'andregoepel/app-foundation' && github.event.workflow_run.workflow_id == 388401675 && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'v') }}
     runs-on: ubuntu-24.04
     environment: nuget-publish
     timeout-minutes: 20
@@ -27,7 +27,7 @@ jobs:
         shell: bash
     steps:
       - name: Validate publication trigger
-        if: ${{ false && success() }}
+        if: ${{ success() }}
         id: event
         env:
           GH_TOKEN: ${{ github.token }}
@@ -61,7 +61,7 @@ jobs:
           printf 'sha=%s\nrun=%s\nattempt=1\ntag=%s\nversion=%s\n' "$GITHUB_SHA" "$run" "$tag" "${tag#v}" >> "$GITHUB_OUTPUT"
 
       - name: Check out trusted candidate
-        if: ${{ false && success() }}
+        if: ${{ success() }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.event.outputs.sha }}
@@ -69,13 +69,13 @@ jobs:
           persist-credentials: false
 
       - name: Set up pinned SDK
-        if: ${{ false && success() }}
+        if: ${{ success() }}
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           global-json-file: global.json
 
       - name: Bootstrap trusted verifier
-        if: ${{ false && success() }}
+        if: ${{ success() }}
         id: bootstrap
         env:
           CANDIDATE_SHA: ${{ steps.event.outputs.sha }}
@@ -97,7 +97,7 @@ jobs:
           printf 'dll=%s\n' "$dll" >> "$GITHUB_OUTPUT"
 
       - name: Download publication handoff
-        if: ${{ false && success() }}
+        if: ${{ success() }}
         id: download
         env:
           GH_TOKEN: ${{ github.token }}
@@ -131,7 +131,7 @@ jobs:
             "$(jq -r '.readiness' <<< "$pins")" "$(jq -r '.tagObject' <<< "$pins")" "$(jq -r '.manifest' <<< "$pins")" >> "$GITHUB_OUTPUT"
 
       - name: Export publication context
-        if: ${{ false && success() }}
+        if: ${{ success() }}
         env:
           CANDIDATE_SHA: ${{ steps.event.outputs.sha }}
           PREPARATION_RUN: ${{ steps.event.outputs.run }}
@@ -171,10 +171,10 @@ jobs:
           done
           for name in "${names[@]}"; do printf '%s=%s\n' "$name" "${!name}" >> "$GITHUB_ENV"; done
 
-      # INSERT DISABLED PUBLICATION STEPS
+      # INSERT PUBLICATION STEPS
 
       - name: Remove verifier and downloaded handoff
-        if: ${{ false && always() && (steps.publish-intent.outcome != 'success' || steps.stored-outcomes.outcome == 'success') }}
+        if: ${{ always() && (steps.publish-intent.outcome != 'success' || steps.stored-outcomes.outcome == 'success') }}
         env:
           BOOTSTRAP_ROOT: ${{ steps.bootstrap.outputs.root }}
           HANDOFF_ROOT: ${{ steps.download.outputs.root }}

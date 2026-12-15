@@ -1,10 +1,10 @@
 # NuGet release controls and remaining acceptance (#244)
 
-Status: [standby migration](NUGET-STANDBY.md) removes the legacy CI publisher and
-leaves both replacement jobs disabled. Release-tag protection is applied; the
+Status: the [standby migration](NUGET-STANDBY.md) removed the legacy CI publisher;
+the [activation](NUGET-STANDBY.md#activation) enables both replacement jobs behind
+their protected environments. Release-tag protection is applied; the
 post-#285 non-publishing runner drill and NuGet account audit are complete.
-Overlapping account policies, protected production environments and activation
-remain pending. #244 stays open. No real release is authorized.
+The first real release needs separate approval. #244 stays open.
 
 The dated sections below preserve earlier acceptance evidence and plans.
 Use [NUGET-STANDBY.md](NUGET-STANDBY.md) for the current workflow/account state;

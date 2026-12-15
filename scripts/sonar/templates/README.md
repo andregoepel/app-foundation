@@ -1,4 +1,4 @@
-# Inactive official NuGet publishing steps
+# Official NuGet publishing steps
 
 `nuget-release-tags.ruleset.json` is the reviewed payload for active release-tag
 ruleset `25464148`, separate from the workflow templates. The operator applied it
@@ -6,16 +6,15 @@ after the explicitly approved enforcement drill passed; rendering or testing
 never applies it. See the [drill evidence and remaining controls](../NUGET-ACCEPTANCE.md).
 
 `nuget-publish.steps.yml` is a reviewable step fragment outside `.github/workflows`.
-Every step is disabled. The [standby migration](../NUGET-STANDBY.md) registers its
-complete disabled rendering and removes the legacy CI publisher. Do not enable
-publishing before the remaining #244 controls have been implemented and reviewed.
+The [activation](../NUGET-STANDBY.md#activation) registers its complete rendering
+with every guard enabled; the earlier standby removed the legacy CI publisher.
 
-`nuget-publish.caller.yml` now supplies the disabled caller around that fragment.
+`nuget-publish.caller.yml` supplies the caller around that fragment.
 `Build-NuGetPublishWorkflow.ps1` renders them into one complete YAML file under
 `artifacts/sonar/publish-workflow-template/nuget-publish.yml` for review and linting.
-It does not write to `.github/workflows`, execute the workflow or enable any guard.
+It does not write to `.github/workflows` or execute the workflow.
 The checked-in `.github/workflows/nuget-publish.yml` must match this output exactly.
-The job and all fifteen rendered steps remain disabled; the fragment is inserted
+The renderer rejects any `false &&` guard in the job or its fifteen steps; the fragment is inserted
 verbatim with indentation so its tested commands have one maintained source.
 
 The fragment connects the existing `--nuget-verify-handoff` command to the official
@@ -39,7 +38,7 @@ JSON-number precision loss. It contains no credentials, packages or runner paths
 
 The fragment requires the future caller to be
 `.github/workflows/nuget-publish.yml@refs/heads/main`, running the candidate SHA.
-That workflow is registered as disabled standby. After intent storage, the fragment
+That workflow is registered and enabled. After intent storage, the fragment
 checks the action's artifact ID/digest outputs and the local intent's byte hash,
 then invokes `--nuget-verify-intent` before login. Each file still receives its
 own fresh full-batch verification before the CLI command.
@@ -67,8 +66,8 @@ The current job must supply `GITHUB_REPOSITORY`, `GITHUB_EVENT_NAME`, `GITHUB_RE
 `GITHUB_WORKFLOW_SHA`, `INTENT_ARTIFACT_ID`, `INTENT_ARTIFACT_DIGEST` and
 `INTENT_SHA256`. These pins are checked against independent reads, not treated as
 proof by themselves. Both launchers reject OIDC/NuGet publication credentials
-before bootstrap for this mode too. Both production jobs remain disabled, so no
-qualifying production attempt is available under the standby configuration.
+before bootstrap for this mode too. Each qualifying production attempt still
+requires both protected environment approvals.
 
 After the push step, including failure or cancellation when the runner can still
 execute final steps, `outcomes.json` records observations and the intent's content
@@ -117,10 +116,9 @@ in-progress cancellation; it is not a durable deduplication or replay control.
 
 Its future trigger is completion of `NuGet preparation`, not main CI or a manual
 dispatch. The producer is now named `NuGet preparation`, validates stable
-release tags and remains disabled with its updated policy hash. Its previous
-runner-test consumers remain unchanged and dormant. Activating production still
-requires the separately approved account cutover, protected environments,
-reviewed enabling of the guards and another preparation policy hash update.
+release tags and is enabled with its updated policy hash. Its previous
+runner-test consumers remain unchanged and dormant. Activation enabled the guards and
+updated the preparation policy hash; each real release needs separate approval.
 
 The caller validates the captured completion event's repository, producer ID/path,
 display name, successful push status, stable `vX.Y.Z` tag and first run attempt.
@@ -167,11 +165,10 @@ credentials. Environment filtering is process hygiene, not isolation against a
 compromised runner. NuGet keys remain step-scoped environment values and never
 appear as command arguments or persisted configuration.
 
-## Remaining activation blockers
+## Remaining limits
 
-- The caller and producer are registered as disabled standby. The production
-  NuGet policy, protected environments and official login action acceptance on
-  the intended runner remain pending.
+- The caller and producer are enabled. Official login action acceptance on the
+  intended runner is first exercised by the first approved real release.
 - Intent/outcome artifact steps and independent pre-login intent verification
   passed the separate non-publishing runner drill recorded in
   [standby evidence](../NUGET-STANDBY.md). Login and uploads were simulated.
@@ -197,19 +194,19 @@ The separate `Sonar NuGet template checks` workflow runs these suites on every
 pull request to `main` and push to `main`. It uses Ubuntu 24.04, read-only repository
 permission and no environment or secrets. It does not invoke the publishing
 workflow, request OIDC credentials or create a tag. Its Action file is unchanged;
-the invoked test suite also validates the registered standby configuration.
+the invoked test suite also validates the registered, enabled configuration.
 
 The workflow downloads actionlint 1.7.12 and checks its pinned archive SHA-256,
 then runs `Run-NuGetWorkflowChecks.ps1` in a fresh Linux network namespace as the
 runner user with an empty inherited environment. The entry point rejects service
 credentials, any network interface other than loopback, and reused result directories.
-It lints CI, the rendered and registered disabled publisher, preparation, this
+It lints CI, the rendered and registered publisher, preparation, this
 test workflow and both acceptance consumers with actionlint/ShellCheck, then
-runs the shell and standby configuration cases.
+runs the shell and registered configuration cases.
 It stops on a linter or suite failure; successful aggregate evidence is written
 only after every suite passes.
 
-The upload step preserves the rendered disabled YAML and synthetic JSON reports
+The upload step preserves the rendered YAML and synthetic JSON reports
 for seven days, including partial reports on failure. These are test diagnostics,
 not readiness or publication records. The artifact name binds them to the tested
 checkout SHA, run and attempt. A PR run tests GitHub's merge checkout.
@@ -240,7 +237,7 @@ trigger/source/provenance screening, credential-free verifier bootstrap, exact
 artifact names, context propagation into the real fragment's verification shell,
 artifact-verifier substitution, failure ordering and cleanup bounds. GitHub, git
 and dotnet are substitutes. It also verifies that composition preserves the
-fragment bytes and that the pinned actions, step ordering and disabled guards
+fragment bytes and that the pinned actions, step ordering and reviewed guards
 remain present. The renderer runs on Windows and Linux.
 
 The harness executes the actual shell blocks with a local `dotnet` substitute.
@@ -253,7 +250,7 @@ evidence, not proof of GitHub step scheduling or accepted live publishing.
 The expanded suite also exercises intent-storage failure before login, stale or
 changed evidence after storage, malformed artifact outputs, partial/missing or
 damaged logs and outcome-storage failure. Artifact storage and login are simulated
-by the harness; static checks cover the exact action inputs and disabled guards.
+by the harness; static checks cover the exact action inputs and reviewed guards.
 
 Official references: [NuGet/login](https://github.com/NuGet/login/tree/8d196754b4036150537f80ac539e15c2f1028841),
 [dotnet nuget push](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-nuget-push),

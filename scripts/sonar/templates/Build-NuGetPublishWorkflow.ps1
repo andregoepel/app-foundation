@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 $templates = Join-Path $RepositoryRoot 'scripts/sonar/templates'
 $caller = [IO.File]::ReadAllText((Join-Path $templates 'nuget-publish.caller.yml')).Replace("`r`n", "`n")
 $steps = [IO.File]::ReadAllText((Join-Path $templates 'nuget-publish.steps.yml')).Replace("`r`n", "`n")
-$marker = '      # INSERT DISABLED PUBLICATION STEPS'
+$marker = '      # INSERT PUBLICATION STEPS'
 if (($caller.Split($marker).Count - 1) -ne 1 -or -not $steps.Contains("`nsteps:`n")) {
     throw 'Expected one caller insertion marker and one steps fragment.'
 }
@@ -15,8 +15,8 @@ $body = $steps.Substring($steps.IndexOf("`nsteps:`n", [StringComparison]::Ordina
 $indented = ($body.Split("`n") | ForEach-Object { if ($_.Length -gt 0) { '    ' + $_ } else { '' } }) -join "`n"
 $rendered = $caller.Replace($marker, $indented)
 $guards = @($rendered.Split("`n") | Where-Object { $_ -match '^\s+if:' })
-if ($guards.Count -ne 16 -or @($guards | Where-Object { $_ -notmatch '^\s+if: \$\{\{ false && ' }).Count -ne 0) {
-    throw 'The job and all fifteen steps must remain disabled.'
+if ($guards.Count -ne 16 -or @($guards | Where-Object { $_ -match '\bfalse &&' }).Count -ne 0) {
+    throw 'The job and all fifteen steps must keep their reviewed, enabled guards.'
 }
 
 $outputDirectory = Join-Path $RepositoryRoot 'artifacts/sonar/publish-workflow-template'

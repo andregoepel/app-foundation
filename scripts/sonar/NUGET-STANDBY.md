@@ -1,4 +1,29 @@
-# NuGet publisher standby (#244)
+# NuGet publisher standby and activation (#244)
+
+## Activation
+
+The activation revision removes the literal `false &&` prefix from the
+preparation job guard and from the publisher job and all fifteen step guards,
+in the registered workflows and in the caller/step templates. Every other
+condition, validation, evidence, intent/outcome and cleanup check is unchanged.
+`nuget-policy.json` pins the activated preparation file. `ci.yml`,
+`main-policy.json` and the generated `nuget-acceptance.yml` are byte-for-byte
+unchanged.
+
+Once merged, an original stable `vX.Y.Z` tag on the verified main revision runs
+preparation through `sonar-nuget-prepare` and then publication through
+`nuget-publish`; both environments still require `andregoepel` approval. The
+first real release still needs its own approval, an unused stable version and
+fresh main readiness. Official `NuGet/login` authentication and a real upload
+have not been exercised before that release. The first-attempt and
+single-run-per-main-SHA checks remain; never rerun a production attempt.
+
+The template checks now assert the activated configuration: the registered
+publisher must match the rendering, the renderer rejects any `false &&` guard,
+and mutation cases reject re-disabling either job, workflow drift and stale
+hashes. The sections below record the standby state that preceded activation.
+
+## Standby (historical)
 
 This revision removes the legacy `ci.yml` publishing job and its `v*` trigger.
 Main/PR CI and the ServiceDefaults drift check remain. The replacement
@@ -8,7 +33,7 @@ publishing or complete #244.
 
 ## Registered files and verification
 
-| File | Standby contract |
+| File | Standby contract (before activation) |
 | --- | --- |
 | `.github/workflows/ci.yml` | Main and PR validation only; no publishing job, OIDC permission or tag trigger. |
 | `.github/workflows/nuget-prepare.yml` | Name `NuGet preparation`; `v*` trigger, strict stable `vX.Y.Z` validation, existing workflow ID `388401675`; job guard starts with literal `false &&`. |
@@ -110,7 +135,8 @@ onboarded to Sonar by this work.
    official-login validation requirement. The discard drill does not establish
    successful NuGet authentication or remote publication.
 5. Only with explicit activation approval, enable the reviewed production
-   guards and update the preparation policy hash in another PR. A real release
+   guards and update the preparation policy hash in another PR (see
+   [Activation](#activation)). A real release
    needs separate approval, an unused stable version and fresh readiness.
 
 Never restore the ungated publisher or wildcard credentials as a fallback.
