@@ -117,9 +117,7 @@ own verification boundary.
     : "${NUGET_API_KEY:?}" "${NUGET_SYMBOL_API_KEY:?}" "${VERIFIED_SYMBOL_FILE:?}" "${PUSH_CONFIG:?}"
     dotnet nuget push "$VERIFIED_SYMBOL_FILE" \
       --source https://api.nuget.org/v3/index.json \
-      --symbol-source https://www.nuget.org/api/v2/symbolpackage \
-      --configfile "$PUSH_CONFIG" \
-      --no-service-endpoint --timeout 300
+      --configfile "$PUSH_CONFIG" --timeout 300
 ```
 
 The SDK is pinned by `global.json`. Verify its bundled NuGet CLI supports the

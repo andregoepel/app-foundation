@@ -23,6 +23,20 @@ publisher must match the rendering, the renderer rejects any `false &&` guard,
 and mutation cases reject re-disabling either job, workflow drift and stale
 hashes. The sections below record the standby state that preceded activation.
 
+### v2.4.0 symbol routing failure
+
+The first production release, v2.4.0 (preparation run 49538110287, publication
+run 49539303261, candidate `6bb72d3`), published only
+`AndreGoepel.AppFoundation.2.4.0.nupkg`. Its symbol command failed with
+`File does not exist`, because the explicit V2 `--symbol-source` override with
+`--no-service-endpoint` bypassed V3 service discovery (the defect Core fixed in
+andregoepel/core#38). The publisher stopped before the remaining ten files;
+outcomes record one `cli-success`, one `uncertain` and ten `unrecorded` files.
+v2.4.0 is not recovered: symbol pushes now use the V3 service index like Core,
+and the next ordinary release uses a subsequent reviewed commit and a new version.
+`Verify-NuGetSymbolRouting.ps1` reproduces the defect and checks the corrected
+routing with the real SDK CLI against a loopback mock.
+
 ## Standby (historical)
 
 This revision removes the legacy `ci.yml` publishing job and its `v*` trigger.

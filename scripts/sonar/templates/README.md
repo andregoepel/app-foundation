@@ -227,6 +227,8 @@ On Linux with PowerShell, Bash and jq, run:
 
 ```sh
 pwsh -NoProfile -File scripts/sonar/templates/Build-NuGetPublishWorkflow.ps1
+# Real SDK CLI routing against a loopback mock; pass a directory holding one built .nupkg and its .snupkg.
+pwsh -NoProfile -File tests/AndreGoepel.AppFoundation.Sonar.Tests/Workflows/Verify-NuGetSymbolRouting.ps1 -PackageDirectory <dir>
 actionlint artifacts/sonar/publish-workflow-template/nuget-publish.yml
 pwsh -NoProfile -File tests/AndreGoepel.AppFoundation.Sonar.Tests/Workflows/Verify-NuGetPublishCaller.ps1
 pwsh -NoProfile -File tests/AndreGoepel.AppFoundation.Sonar.Tests/Workflows/Verify-NuGetPublishSteps.ps1
