@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   prepare:
-    if: ${{ false && github.repository == 'andregoepel/app-foundation' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+    if: ${{ github.repository == 'andregoepel/app-foundation' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-24.04
     environment: sonar-nuget-prepare
     timeout-minutes: 75

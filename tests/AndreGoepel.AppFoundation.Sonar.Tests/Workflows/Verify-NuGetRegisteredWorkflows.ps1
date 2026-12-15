@@ -4,14 +4,14 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if (-not $ResultsDirectory) { $ResultsDirectory = Join-Path $RepositoryRoot 'artifacts/sonar/standby-workflow-checks' }
+if (-not $ResultsDirectory) { $ResultsDirectory = Join-Path $RepositoryRoot 'artifacts/sonar/registered-workflow-checks' }
 [IO.Directory]::CreateDirectory($ResultsDirectory) | Out-Null
 
 $rendered = & (Join-Path $RepositoryRoot 'scripts/sonar/templates/Build-NuGetPublishWorkflow.ps1') -RepositoryRoot $RepositoryRoot
 $expectedPublisher = [IO.File]::ReadAllText($rendered)
 $mainPolicy = Get-Content -LiteralPath (Join-Path $RepositoryRoot 'scripts/sonar/main-policy.json') -Raw | ConvertFrom-Json
 $preparationPolicy = Get-Content -LiteralPath (Join-Path $RepositoryRoot 'scripts/sonar/nuget-policy.json') -Raw | ConvertFrom-Json
-$producerGuard = '    if: ${{ false && github.repository == ''andregoepel/app-foundation'' && github.event_name == ''push'' && startsWith(github.ref, ''refs/tags/v'') }}'
+$producerGuard = '    if: ${{ github.repository == ''andregoepel/app-foundation'' && github.event_name == ''push'' && startsWith(github.ref, ''refs/tags/v'') }}'
 $baseline = @{
     Ci = [IO.File]::ReadAllText((Join-Path $RepositoryRoot '.github/workflows/ci.yml'))
     Producer = [IO.File]::ReadAllText((Join-Path $RepositoryRoot '.github/workflows/nuget-prepare.yml'))
@@ -24,7 +24,7 @@ function Get-TextHash([string]$text) {
     return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($text))).ToLowerInvariant()
 }
 
-function Assert-Standby([hashtable]$bundle) {
+function Assert-Registered([hashtable]$bundle) {
     if ($bundle.Ci -match 'pack-and-publish:|id-token:|NuGet/login|nuget push|nuget-publish@|(?m)^\s+tags:') {
         throw 'CI must not contain the legacy publication route or a tag trigger.'
     }
@@ -35,27 +35,27 @@ function Assert-Standby([hashtable]$bundle) {
     if ($bundle.Producer -notmatch '(?m)^name: NuGet preparation$' -or
         $bundle.Producer -notmatch '(?m)^    tags: \["v\*"\]$' -or
         $bundle.Producer -match 'workflow_dispatch:|workflow_call:|id-token:|NuGet/login|nuget push') {
-        throw 'The preparation trigger or permissions differ from standby.'
+        throw 'The preparation trigger or permissions differ from the reviewed configuration.'
     }
     $jobs = $bundle.Producer.Substring($bundle.Producer.IndexOf("`njobs:`n", [StringComparison]::Ordinal))
     if (([regex]::Matches($jobs, '(?m)^  [\w-]+:').Value -join ',') -cne '  prepare:' -or
         ([regex]::Matches($jobs, '(?m)^    if:.*').Value -join ',') -cne $producerGuard) {
-        throw 'Preparation must have exactly one unconditionally disabled job.'
+        throw 'Preparation must have exactly one job with the reviewed guard.'
     }
     if ($bundle.Publisher -cne $expectedPublisher) {
-        throw 'The registered publisher must match the complete disabled template.'
+        throw 'The registered publisher must match the complete reviewed template.'
     }
     if ($bundle.CiHash -cne (Get-TextHash $bundle.Ci) -or
         $bundle.ProducerHash -cne (Get-TextHash $bundle.Producer)) {
-        throw 'Reviewed workflow hashes must match the standby files.'
+        throw 'Reviewed workflow hashes must match the registered files.'
     }
 }
 
 $results = [Collections.Generic.List[object]]::new()
 foreach ($case in @(
-    'standby', 'legacy-job', 'ci-tag-trigger', 'missing-main-check',
-    'enabled-preparation', 'extra-preparation-job', 'manual-preparation',
-    'enabled-publisher', 'publisher-drift', 'stale-ci-hash', 'stale-preparation-hash'
+    'registered', 'legacy-job', 'ci-tag-trigger', 'missing-main-check',
+    'disabled-preparation', 'extra-preparation-job', 'manual-preparation',
+    'disabled-publisher', 'publisher-drift', 'stale-ci-hash', 'stale-preparation-hash'
 )) {
     # Arrange
     $bundle = $baseline.Clone()
@@ -63,10 +63,10 @@ foreach ($case in @(
         'legacy-job' { $bundle.Ci += "`n  pack-and-publish:`n    runs-on: ubuntu-latest`n" }
         'ci-tag-trigger' { $bundle.Ci = $bundle.Ci.Replace('  push:', "  push:`n    tags: [`"v*`"]") }
         'missing-main-check' { $bundle.Ci = $bundle.Ci.Replace('  ci:', '  removed-ci:') }
-        'enabled-preparation' { $bundle.Producer = $bundle.Producer.Replace('${{ false && ', '${{ ') }
+        'disabled-preparation' { $bundle.Producer = $bundle.Producer.Replace('    if: ${{ ', '    if: ${{ false && ') }
         'extra-preparation-job' { $bundle.Producer += "`n  other:`n    runs-on: ubuntu-latest`n" }
         'manual-preparation' { $bundle.Producer = $bundle.Producer.Replace("on:`n", "on:`n  workflow_dispatch:`n") }
-        'enabled-publisher' { $bundle.Publisher = $bundle.Publisher.Replace('${{ false && ', '${{ ') }
+        'disabled-publisher' { $bundle.Publisher = $bundle.Publisher.Replace('    if: ${{ ', '    if: ${{ false && ') }
         'publisher-drift' { $bundle.Publisher = $bundle.Publisher.Replace('environment: nuget-publish', 'environment: other') }
         'stale-ci-hash' { $bundle.CiHash = '0' * 64 }
         'stale-preparation-hash' { $bundle.ProducerHash = '0' * 64 }
@@ -74,13 +74,13 @@ foreach ($case in @(
 
     # Act
     $rejected = $false
-    try { Assert-Standby $bundle } catch { $rejected = $true }
+    try { Assert-Registered $bundle } catch { $rejected = $true }
 
     # Assert
-    if ($rejected -ne ($case -cne 'standby')) { throw "$case did not enforce standby." }
+    if ($rejected -ne ($case -cne 'registered')) { throw "$case did not enforce the registered configuration." }
     $results.Add(@{name=$case; rejected=$rejected})
 }
 
 @{passed=$results.Count; failed=0; synthetic=$true; liveRunnerProof=$false; cases=$results} |
-    ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $ResultsDirectory 'standby-workflow-checks.json')
-Write-Output "$($results.Count) standby configuration cases passed; no workflow was executed."
+    ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $ResultsDirectory 'registered-workflow-checks.json')
+Write-Output "$($results.Count) registered configuration cases passed; no workflow was executed."

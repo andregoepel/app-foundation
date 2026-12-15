@@ -47,7 +47,7 @@ $workflows = @(
 if ($LASTEXITCODE -ne 0) { throw 'Workflow lint failed.' }
 
 $suites = @(
-    @{Script='Verify-NuGetStandbyWorkflows.ps1'; Report='standby-workflow-checks.json'},
+    @{Script='Verify-NuGetRegisteredWorkflows.ps1'; Report='registered-workflow-checks.json'},
     @{Script='Verify-NuGetPublishCaller.ps1'; Report='publish-caller-checks.json'},
     @{Script='Verify-NuGetPublishSteps.ps1'; Report='publish-step-checks.json'},
     @{Script='Verify-NuGetRunnerWorkflows.ps1'; Report='workflow-checks.json'},

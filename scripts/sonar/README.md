@@ -15,8 +15,8 @@ have `releaseEligible: false`. The separate, initially disabled trusted-main ent
 point and its activation requirements are documented in [MAIN-READINESS.md](MAIN-READINESS.md).
 Solution builds/tests automatically include the console tool and its xUnit
 project. The [NuGet standby migration](NUGET-STANDBY.md) removes the legacy CI
-publisher and registers disabled replacement jobs. Account-policy cutover and
-publishing activation remain pending under #244.
+publisher; the [activation](NUGET-STANDBY.md#activation) enables the gated
+replacement jobs. Each real release still needs separate approval under #244.
 
 The combined [release eligibility contract](RELEASE-ELIGIBILITY.md) documents
 publication-record inspection/replay rejection and the non-deploying staging

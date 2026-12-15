@@ -1,7 +1,7 @@
-# Disabled step fragment, not a registered workflow. See README.md before integration.
+# Step fragment, not a registered workflow. Rendered into nuget-publish.yml; see README.md.
 steps:
   - name: Verify full handoff before login
-    if: ${{ false && success() }}
+    if: ${{ success() }}
     id: verified-handoff
     shell: bash
     env:
@@ -50,7 +50,7 @@ steps:
       printf 'intent-sha256=%s\n' "${digest%% *}" >> "$GITHUB_OUTPUT"
 
   - name: Preserve publication intent before login
-    if: ${{ false && success() }}
+    if: ${{ success() }}
     id: publish-intent
     uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
     with:
@@ -62,7 +62,7 @@ steps:
       include-hidden-files: false
 
   - name: Reverify after preserving intent
-    if: ${{ false && success() }}
+    if: ${{ success() }}
     id: recorded-handoff
     shell: bash
     env:
@@ -94,14 +94,14 @@ steps:
       cmp -- "$PUBLISH_ROOT/inventory.json" "$PUBLISH_ROOT/recorded-inventory.json"
 
   - name: Obtain temporary NuGet credentials
-    if: ${{ false && success() }}
+    if: ${{ success() }}
     id: nuget-login
     uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841
     with:
       user: ${{ secrets.NUGET_USER }}
 
   - name: Push each reverified package and symbol file
-    if: ${{ false && success() }}
+    if: ${{ success() }}
     id: publish
     shell: bash
     env:
@@ -166,7 +166,7 @@ steps:
       done < "$PUBLISH_ROOT/files"
 
   - name: Record publication outcomes
-    if: ${{ false && always() && steps.publish-intent.outcome == 'success' }}
+    if: ${{ always() && steps.publish-intent.outcome == 'success' }}
     id: publish-outcomes
     shell: bash
     env:
@@ -229,7 +229,7 @@ steps:
       mv -- "$PUBLISH_ROOT/outcomes.pending.json" "$PUBLISH_ROOT/outcomes.json"
 
   - name: Preserve publication outcomes
-    if: ${{ false && always() && steps.publish-outcomes.outcome == 'success' }}
+    if: ${{ always() && steps.publish-outcomes.outcome == 'success' }}
     id: stored-outcomes
     uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
     with:
@@ -241,7 +241,7 @@ steps:
       include-hidden-files: false
 
   - name: Remove private publishing files
-    if: ${{ false && always() && steps.verified-handoff.outputs.root != '' && (steps.publish-intent.outcome != 'success' || steps.stored-outcomes.outcome == 'success') }}
+    if: ${{ always() && steps.verified-handoff.outputs.root != '' && (steps.publish-intent.outcome != 'success' || steps.stored-outcomes.outcome == 'success') }}
     shell: bash
     env:
       PUBLISH_ROOT: ${{ steps.verified-handoff.outputs.root }}
