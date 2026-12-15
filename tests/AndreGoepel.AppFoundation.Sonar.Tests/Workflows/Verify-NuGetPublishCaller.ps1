@@ -24,7 +24,7 @@ try {
         '          ref: ${{ steps.event.outputs.sha }}', '          fetch-depth: 0',
         '          persist-credentials: false', '          global-json-file: global.json',
         'uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
-        'uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68'
+        'uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73'
     )) { if (-not $text.Contains($required)) { throw "Caller contract missing: $required" } }
     if ($text -match 'workflow_dispatch:|workflow_call:|continue-on-error:|contents: write|actions: write|INSERT DISABLED') {
         throw 'Unexpected trigger, permissions, bypass or unresolved insertion marker.'
