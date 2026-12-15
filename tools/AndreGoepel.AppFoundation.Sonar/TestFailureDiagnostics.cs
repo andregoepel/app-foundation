@@ -83,7 +83,7 @@ internal static partial class TestFailureDiagnostics
         {
             var match = TestMethod().Match(name);
             if (match.Success && match.Groups[1].Length <= 512)
-                methods[ReportValidation.EscapeTestName(name)] = match.Groups[1].Value;
+                methods[name] = match.Groups[1].Value;
         }
 
         var tests = document.Descendants("test").ToArray();

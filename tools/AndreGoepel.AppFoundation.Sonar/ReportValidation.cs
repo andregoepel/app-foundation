@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
@@ -57,7 +56,7 @@ internal static partial class ReportValidation
             && (string?)assemblies[0].Attribute("errors") == "0"
             && (string?)assemblies[0].Attribute("total")
                 == discovered.Length.ToString(CultureInfo.InvariantCulture)
-            && names.SequenceEqual(discovered.Select(EscapeTestName).Order(StringComparer.Ordinal))
+            && names.SequenceEqual(discovered.Order(StringComparer.Ordinal))
             && tests.All(t => (string?)t.Attribute("result") == "Pass")
             ? Result.Ok(tests.Length)
             : Result.Fail<int>(
@@ -98,43 +97,6 @@ internal static partial class ReportValidation
         }
 
         return Result.Ok();
-    }
-
-    internal static string EscapeTestName(string name)
-    {
-        var escaped = new StringBuilder();
-
-        for (var index = 0; index < name.Length; index++)
-        {
-            var character = name[index];
-            if (char.IsSurrogatePair(name, index))
-            {
-                escaped.Append(character).Append(name[++index]);
-                continue;
-            }
-
-            escaped.Append(
-                character switch
-                {
-                    '\\' => "\\\\",
-                    '"' => "\\\"",
-                    '\0' => "\\0",
-                    '\a' => "\\a",
-                    '\b' => "\\b",
-                    '\f' => "\\f",
-                    '\n' => "\\n",
-                    '\r' => "\\r",
-                    '\t' => "\\t",
-                    '\v' => "\\v",
-                    < ' ' => "\\x" + ((int)character).ToString("x2", CultureInfo.InvariantCulture),
-                    _ when char.IsSurrogate(character) || character is '\ufffe' or '\uffff' => "\\x"
-                        + ((int)character).ToString("x4", CultureInfo.InvariantCulture),
-                    _ => character.ToString(),
-                }
-            );
-        }
-
-        return escaped.ToString();
     }
 
     internal static async Task<Result<CoverageEvidence>> CoverageAsync(
