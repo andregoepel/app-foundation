@@ -16,7 +16,7 @@ public sealed class TestFailureDiagnosticsTests
         // Arrange
         using var fixture = new RunnerFixture();
         var name = Method + "(password: \"private-password\")";
-        var report = RunnerFixture.Tests(ReportValidation.EscapeTestName(name), "Fail");
+        var report = RunnerFixture.Tests(name, "Fail");
         report
             .Descendants("test")
             .Single()

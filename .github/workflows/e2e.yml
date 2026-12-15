@@ -9,6 +9,7 @@ on:
 
 jobs:
   e2e:
-    uses: andregoepel/workflows/.github/workflows/e2e.yml@main
+    uses: andregoepel/workflows/.github/workflows/e2e.yml@3fb11ac7d0b25e2894565aed95f2be1acac52dc8 # main
     with:
+      global-json-file: global.json
       e2e-project: tests/AndreGoepel.AppFoundation.E2ETests/AndreGoepel.AppFoundation.E2ETests.csproj

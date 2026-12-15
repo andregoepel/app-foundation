@@ -1,6 +1,7 @@
 -- Quartz.NET PostgreSQL job-store schema, vendored from
 -- https://github.com/quartznet/quartznet/blob/v4.1.1/database/tables/tables_postgres.sql
--- and adapted for idempotent, non-destructive startup provisioning. CREATE statements
+-- and adapted for idempotent, non-destructive startup provisioning. Required column
+-- migrations up to Quartz 4.10 are appended below. CREATE statements
 -- use IF NOT EXISTS, the original table-dropping block is omitted, and the guarded 3.x
 -- to 4.x column migration is included below. This script must never delete data.
 -- See QuartzSchemaProvisioner (#129).
@@ -184,7 +185,7 @@ CREATE INDEX IF NOT EXISTS idx_qrtz_ft_job_req_recovery ON qrtz_fired_triggers (
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_triggers' AND column_name = 'misfire_orig_fire_time') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_triggers' AND column_name = 'misfire_orig_fire_time') THEN
     ALTER TABLE qrtz_triggers ADD COLUMN misfire_orig_fire_time BIGINT NULL;
   END IF;
 END $$;
@@ -192,7 +193,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_triggers' AND column_name = 'execution_group') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_triggers' AND column_name = 'execution_group') THEN
     ALTER TABLE qrtz_triggers ADD COLUMN execution_group VARCHAR(200) NULL;
   END IF;
 END $$;
@@ -200,7 +201,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_fired_triggers' AND column_name = 'execution_group') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_fired_triggers' AND column_name = 'execution_group') THEN
     ALTER TABLE qrtz_fired_triggers ADD COLUMN execution_group VARCHAR(200) NULL;
   END IF;
 END $$;
@@ -208,7 +209,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_triggers' AND column_name = 'preferred_node') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_triggers' AND column_name = 'preferred_node') THEN
     ALTER TABLE qrtz_triggers ADD COLUMN preferred_node VARCHAR(200) NULL;
   END IF;
 END $$;
@@ -216,7 +217,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_triggers' AND column_name = 'preferred_node_auto') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_triggers' AND column_name = 'preferred_node_auto') THEN
     ALTER TABLE qrtz_triggers ADD COLUMN preferred_node_auto BOOL NOT NULL DEFAULT FALSE;
   END IF;
 END $$;
@@ -224,7 +225,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_triggers' AND column_name = 'retry_policy') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_triggers' AND column_name = 'retry_policy') THEN
     ALTER TABLE qrtz_triggers ADD COLUMN retry_policy VARCHAR(250) NULL;
   END IF;
 END $$;
@@ -232,7 +233,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_triggers' AND column_name = 'retry_attempt') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_triggers' AND column_name = 'retry_attempt') THEN
     ALTER TABLE qrtz_triggers ADD COLUMN retry_attempt INTEGER NULL;
   END IF;
 END $$;
@@ -242,7 +243,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_triggers' AND column_name = 'continues_trigger_name') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_triggers' AND column_name = 'continues_trigger_name') THEN
     ALTER TABLE qrtz_triggers ADD COLUMN continues_trigger_name text null;
   END IF;
 END $$;
@@ -250,7 +251,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_triggers' AND column_name = 'continues_trigger_group') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_triggers' AND column_name = 'continues_trigger_group') THEN
     ALTER TABLE qrtz_triggers ADD COLUMN continues_trigger_group text null;
   END IF;
 END $$;
@@ -258,7 +259,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_triggers' AND column_name = 'continuation_condition') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_triggers' AND column_name = 'continuation_condition') THEN
     ALTER TABLE qrtz_triggers ADD COLUMN continuation_condition integer null;
   END IF;
 END $$;
@@ -268,7 +269,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_fired_triggers' AND column_name = 'progress') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_fired_triggers' AND column_name = 'progress') THEN
     ALTER TABLE qrtz_fired_triggers ADD COLUMN progress integer null;
   END IF;
 END $$;
@@ -276,7 +277,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_fired_triggers' AND column_name = 'progress_message') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_fired_triggers' AND column_name = 'progress_message') THEN
     ALTER TABLE qrtz_fired_triggers ADD COLUMN progress_message varchar(250) null;
   END IF;
 END $$;
@@ -286,7 +287,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_triggers' AND column_name = 'overlap_policy') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_triggers' AND column_name = 'overlap_policy') THEN
     ALTER TABLE qrtz_triggers ADD COLUMN overlap_policy integer null;
   END IF;
 END $$;
@@ -296,7 +297,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_triggers' AND column_name = 'pause_reason') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_triggers' AND column_name = 'pause_reason') THEN
     ALTER TABLE qrtz_triggers ADD COLUMN pause_reason varchar(250) null;
   END IF;
 END $$;
@@ -304,7 +305,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_triggers' AND column_name = 'paused_by') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_triggers' AND column_name = 'paused_by') THEN
     ALTER TABLE qrtz_triggers ADD COLUMN paused_by varchar(200) null;
   END IF;
 END $$;
@@ -312,7 +313,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_triggers' AND column_name = 'paused_at') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_triggers' AND column_name = 'paused_at') THEN
     ALTER TABLE qrtz_triggers ADD COLUMN paused_at bigint null;
   END IF;
 END $$;
@@ -320,7 +321,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_paused_trigger_grps' AND column_name = 'pause_reason') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_paused_trigger_grps' AND column_name = 'pause_reason') THEN
     ALTER TABLE qrtz_paused_trigger_grps ADD COLUMN pause_reason varchar(250) null;
   END IF;
 END $$;
@@ -328,7 +329,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_paused_trigger_grps' AND column_name = 'paused_by') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_paused_trigger_grps' AND column_name = 'paused_by') THEN
     ALTER TABLE qrtz_paused_trigger_grps ADD COLUMN paused_by varchar(200) null;
   END IF;
 END $$;
@@ -336,7 +337,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_paused_trigger_grps' AND column_name = 'paused_at') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_paused_trigger_grps' AND column_name = 'paused_at') THEN
     ALTER TABLE qrtz_paused_trigger_grps ADD COLUMN paused_at bigint null;
   END IF;
 END $$;
@@ -344,7 +345,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_paused_job_grps' AND column_name = 'pause_reason') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_paused_job_grps' AND column_name = 'pause_reason') THEN
     ALTER TABLE qrtz_paused_job_grps ADD COLUMN pause_reason varchar(250) null;
   END IF;
 END $$;
@@ -352,7 +353,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_paused_job_grps' AND column_name = 'paused_by') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_paused_job_grps' AND column_name = 'paused_by') THEN
     ALTER TABLE qrtz_paused_job_grps ADD COLUMN paused_by varchar(200) null;
   END IF;
 END $$;
@@ -360,7 +361,61 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                 WHERE table_name = 'qrtz_paused_job_grps' AND column_name = 'paused_at') THEN
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_paused_job_grps' AND column_name = 'paused_at') THEN
     ALTER TABLE qrtz_paused_job_grps ADD COLUMN paused_at bigint null;
+  END IF;
+END $$;
+
+-- Scheduler version, interrupt requests, per-trigger misfire threshold (Quartz 4.6, required); adapted from
+-- https://github.com/quartznet/quartznet/blob/v4.10.0/database/migrations/4.6/
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_scheduler_state' AND column_name = 'quartz_version') THEN
+    ALTER TABLE qrtz_scheduler_state ADD COLUMN quartz_version varchar(20) null;
+  END IF;
+END $$;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_fired_triggers' AND column_name = 'interrupt_requested_time') THEN
+    ALTER TABLE qrtz_fired_triggers ADD COLUMN interrupt_requested_time bigint null;
+  END IF;
+END $$;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_triggers' AND column_name = 'misfire_threshold') THEN
+    ALTER TABLE qrtz_triggers ADD COLUMN misfire_threshold bigint null;
+  END IF;
+END $$;
+
+-- Fixed-delay triggers (Quartz 4.7, required); adapted from
+-- https://github.com/quartznet/quartznet/blob/v4.10.0/database/migrations/4.7/add_trigger_fixed_delay_postgres.sql
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_triggers' AND column_name = 'fixed_delay') THEN
+    ALTER TABLE qrtz_triggers ADD COLUMN fixed_delay bool null;
+  END IF;
+END $$;
+
+-- Fired trigger occurrence (Quartz 4.9, required, both columns together); adapted from
+-- https://github.com/quartznet/quartznet/blob/v4.10.0/database/migrations/4.9/add_fired_trigger_occurrence_postgres.sql
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_fired_triggers' AND column_name = 'occurrence_time') THEN
+    ALTER TABLE qrtz_fired_triggers ADD COLUMN occurrence_time bigint null;
+  END IF;
+END $$;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                 WHERE table_schema = current_schema() AND table_name = 'qrtz_fired_triggers' AND column_name = 'retry_attempt') THEN
+    ALTER TABLE qrtz_fired_triggers ADD COLUMN retry_attempt integer null;
   END IF;
 END $$;
