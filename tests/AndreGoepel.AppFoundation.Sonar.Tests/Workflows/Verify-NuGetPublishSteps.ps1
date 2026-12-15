@@ -30,6 +30,7 @@ try {
     )
     if (($guards -join "`n") -cne ($expectedGuards -join "`n")) { throw 'Reviewed guards or failure-preservation ordering differ.' }
     if (-not $template.Contains('uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841') -or -not $template.Contains('user: ${{ secrets.NUGET_USER }}')) { throw 'Official login contract differs.' }
+    if ($template -match '--symbol-source|--no-service-endpoint|--skip-duplicate') { throw 'Pushes must use V3 service discovery without symbol overrides or duplicate skipping.' }
     if (@($lines | Where-Object { $_ -match '^\s*(on:|continue-on-error:|retry:)' }).Count -ne 0) { throw 'Fragment cannot trigger or bypass failure.' }
     foreach ($record in @('intent', 'outcomes')) {
         $name = if ($record -eq 'intent') { $names[1] } else { $names[6] }
@@ -103,7 +104,7 @@ elif [[ "$1" == nuget && "$2" == push ]]; then
   test "$3" = "$HANDOFF_ROOT/batch/packages/$file"
   expected=(nuget push "$3" --source https://api.nuget.org/v3/index.json --configfile "$PUBLISH_ROOT/NuGet.Config" --timeout 300)
   case "$file" in
-    *.snupkg) expected+=(--symbol-source https://www.nuget.org/api/v2/symbolpackage --no-service-endpoint) ;;
+    *.snupkg) ;;
     *.nupkg) expected+=(--no-symbols) ;;
     *) exit 90 ;;
   esac

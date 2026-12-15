@@ -146,7 +146,7 @@ steps:
         test -f "$package" && test ! -L "$package"
         arguments=(nuget push "$package" --source https://api.nuget.org/v3/index.json --configfile "$PUBLISH_ROOT/NuGet.Config" --timeout 300)
         case "$file" in
-          *.snupkg) arguments+=(--symbol-source https://www.nuget.org/api/v2/symbolpackage --no-service-endpoint) ;;
+          *.snupkg) ;;
           *.nupkg) arguments+=(--no-symbols) ;;
           *) exit 1 ;;
         esac
