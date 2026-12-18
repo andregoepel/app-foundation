@@ -10,6 +10,7 @@ using AndreGoepel.Marten.Identity.Blazor;
 using AndreGoepel.Marten.Identity.Blazor.Features;
 using AndreGoepel.Marten.Identity.Users;
 using JasperFx;
+using JasperFx.CodeGeneration;
 using Marten;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
@@ -145,6 +146,14 @@ public static class Initialization
         builder.Services.AddHttpContextAccessor();
 
         builder.Services.AddScoped<NotificationService>();
+
+        // Wolverine 7 expects pre-generated handler code in Production. Keep 6.x runtime compilation so
+        // hosts deploy unchanged; a host that ships `codegen write` output overrides this default.
+        builder.Services.CritterStackDefaults(defaults =>
+        {
+            defaults.Production.GeneratedCodeMode = TypeLoadMode.Dynamic;
+            defaults.Production.AssertAllPreGeneratedTypesExist = false;
+        });
 
         builder.Host.UseWolverine(wolverine =>
         {

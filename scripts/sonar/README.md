@@ -24,7 +24,7 @@ harness, including their acceptance evidence and remaining operational boundarie
 
 ## Prerequisites
 
-- .NET SDK **10.0.402**, pinned without roll-forward; PowerShell **7+**; Docker.
+- .NET SDK **11.0.101**, pinned without roll-forward; PowerShell **7+**; Docker.
 - A local ASP.NET development certificate (`dotnet dev-certs https`) for E2E.
 - SonarQube Community Build **26.10.0.133078** on loopback port 9000, with a
   separate server ID and an `app-foundation-local` project (optional local suffix).

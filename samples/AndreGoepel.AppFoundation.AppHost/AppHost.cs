@@ -22,7 +22,10 @@ var mailhog = builder.AddStandardMailHog();
 // are database-only (no configuration fallback) — the E2E fixture configures MailHog through the
 // real Email Settings admin page itself, the same way a real administrator would.
 builder
-    .AddProject<Projects.AndreGoepel_AppFoundation_Sample>("web")
+    .AddDotnetProject(
+        "web",
+        "../AndreGoepel.AppFoundation.Sample/AndreGoepel.AppFoundation.Sample.csproj"
+    )
     .WithReference(database)
     .WaitFor(database)
     .WaitFor(mailhog);

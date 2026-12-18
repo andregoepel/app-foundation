@@ -1,13 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Sdk Name="Aspire.AppHost.Sdk" Version="13.6.5" />
-
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <IsAspireHost>true</IsAspireHost>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
-    <!-- The Aspire.AppHost.Sdk injects RID-specific orchestration/dashboard packages that
+    <!-- Aspire.Hosting.AppHost brings RID-specific orchestration/dashboard packages that
          don't fit central package management, so manage this project's versions locally. -->
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
     <!-- Those injected packages are RID-specific, so a committed lock file would be
@@ -20,14 +19,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Aspire.Hosting.AppHost" Version="13.6.5" />
-    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.6.5" />
+    <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.2" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.0.2" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\AndreGoepel.AppFoundation.Sample\AndreGoepel.AppFoundation.Sample.csproj" />
     <!-- A helper class library, not an orchestrated app resource — IsAspireProjectResource="false"
-         stops the Aspire SDK from treating it as one (ASPIRE004). -->
+         stops Aspire from treating it as one (ASPIRE004). -->
     <ProjectReference
       Include="..\..\src\AndreGoepel.AppFoundation.Aspire\AndreGoepel.AppFoundation.Aspire.csproj"
       IsAspireProjectResource="false"

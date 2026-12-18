@@ -1,5 +1,5 @@
 {
-  "sdk": "10.0.402",
+  "sdk": "11.0.101",
   "serverVersion": "26.10.0.133078",
   "gate": "AppFoundation PoC 1.0.0",
   "solution": "AndreGoepel.AppFoundation.slnx",

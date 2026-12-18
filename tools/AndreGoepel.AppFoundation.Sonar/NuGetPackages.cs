@@ -85,12 +85,12 @@ internal static class NuGetPackages
             var extension = filename.EndsWith(".snupkg", StringComparison.Ordinal)
                 ? ".pdb"
                 : ".dll";
-            var binary = archive.GetEntry($"lib/net10.0/{id}{extension}");
+            var binary = archive.GetEntry($"lib/net11.0/{id}{extension}");
             var built = Path.Combine(
                 release.Root,
                 "src",
                 id,
-                "bin/Release/net10.0",
+                "bin/Release/net11.0",
                 id + extension
             );
             if (binary is null || !File.Exists(built))

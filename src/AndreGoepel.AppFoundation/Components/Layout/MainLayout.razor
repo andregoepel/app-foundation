@@ -6,7 +6,6 @@
 @using AndreGoepel.Design.Blazor.Resources
 @inherits LayoutComponentBase
 
-@inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager NavigationManager
 @inject Microsoft.Extensions.Options.IOptions<AppFoundationLayoutOptions> LayoutOptions
 @inject IServiceProvider Services
@@ -65,6 +64,9 @@
 </div>
 
 @code {
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationState { get; set; } = default!;
+
     private string? currentUserName;
     private bool menuOpen;
 
@@ -82,7 +84,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var authState = await AuthenticationState;
         currentUserName = authState.User.Identity?.Name;
     }
 

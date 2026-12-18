@@ -300,7 +300,7 @@ internal sealed partial class AnalysisRunner(
                     "pwsh",
                     Path.Combine(
                         options.Root,
-                        "tests/AndreGoepel.AppFoundation.E2ETests/bin/Release/net10.0/playwright.ps1"
+                        "tests/AndreGoepel.AppFoundation.E2ETests/bin/Release/net11.0/playwright.ps1"
                     ),
                     "install",
                     "chromium",

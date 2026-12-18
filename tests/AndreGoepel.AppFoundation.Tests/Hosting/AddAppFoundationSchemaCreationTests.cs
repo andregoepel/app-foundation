@@ -10,7 +10,7 @@ namespace AndreGoepel.AppFoundation.Tests.Hosting;
 public sealed class AddAppFoundationSchemaCreationTests
 {
     [Fact]
-    public void AddAppFoundation_NonDevelopmentEnvironment_UsesCreateOrUpdate()
+    public async Task AddAppFoundation_NonDevelopmentEnvironment_UsesCreateOrUpdate()
     {
         // Arrange
         var builder = CreateBuilder("Production");
@@ -19,11 +19,11 @@ public sealed class AddAppFoundationSchemaCreationTests
         builder.AddAppFoundation();
 
         // Assert
-        Assert.Equal(AutoCreate.CreateOrUpdate, ResolveAutoCreate(builder));
+        Assert.Equal(AutoCreate.CreateOrUpdate, await ResolveAutoCreate(builder));
     }
 
     [Fact]
-    public void AddAppFoundation_DevelopmentEnvironment_UsesAll()
+    public async Task AddAppFoundation_DevelopmentEnvironment_UsesAll()
     {
         // Arrange
         var builder = CreateBuilder("Development");
@@ -32,11 +32,11 @@ public sealed class AddAppFoundationSchemaCreationTests
         builder.AddAppFoundation();
 
         // Assert
-        Assert.Equal(AutoCreate.All, ResolveAutoCreate(builder));
+        Assert.Equal(AutoCreate.All, await ResolveAutoCreate(builder));
     }
 
     [Fact]
-    public void AddAppFoundation_ExplicitSchemaCreation_OverridesEnvironmentDefault()
+    public async Task AddAppFoundation_ExplicitSchemaCreation_OverridesEnvironmentDefault()
     {
         // Arrange — Development would otherwise select All.
         var builder = CreateBuilder("Development");
@@ -45,12 +45,12 @@ public sealed class AddAppFoundationSchemaCreationTests
         builder.AddAppFoundation(options => options.SchemaCreation = AutoCreate.None);
 
         // Assert
-        Assert.Equal(AutoCreate.None, ResolveAutoCreate(builder));
+        Assert.Equal(AutoCreate.None, await ResolveAutoCreate(builder));
     }
 
-    private static AutoCreate ResolveAutoCreate(WebApplicationBuilder builder)
+    private static async Task<AutoCreate> ResolveAutoCreate(WebApplicationBuilder builder)
     {
-        using var provider = builder.Services.BuildServiceProvider();
+        await using var provider = builder.Services.BuildServiceProvider();
         var store = provider.GetRequiredService<IDocumentStore>();
         return ((StoreOptions)store.Options).AutoCreateSchemaObjects;
     }
