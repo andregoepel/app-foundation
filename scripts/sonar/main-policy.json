@@ -81,13 +81,13 @@
     {
       "language": "ipynb",
       "name": "AppFoundation PoC 1.0.0",
-      "activeRuleCount": 230,
+      "activeRuleCount": 229,
       "rulesUpdatedAt": "2026-10-16T17:32:24+08:00"
     },
     {
       "language": "java",
       "name": "AppFoundation PoC 1.0.0",
-      "activeRuleCount": 274,
+      "activeRuleCount": 258,
       "rulesUpdatedAt": "2026-10-16T17:32:26+08:00"
     },
     {
@@ -129,26 +129,8 @@
     {
       "language": "py",
       "name": "AppFoundation PoC 1.0.0",
-      "activeRuleCount": 232,
+      "activeRuleCount": 231,
       "rulesUpdatedAt": "2026-10-16T17:32:32+08:00"
-    },
-    {
-      "language": "ruby",
-      "name": "AppFoundation PoC 1.0.0",
-      "activeRuleCount": 9,
-      "rulesUpdatedAt": "2026-10-16T17:32:34+08:00"
-    },
-    {
-      "language": "rust",
-      "name": "AppFoundation PoC 1.0.0",
-      "activeRuleCount": 58,
-      "rulesUpdatedAt": "2026-10-16T17:32:34+08:00"
-    },
-    {
-      "language": "scala",
-      "name": "AppFoundation PoC 1.0.0",
-      "activeRuleCount": 8,
-      "rulesUpdatedAt": "2026-10-16T17:32:35+08:00"
     },
     {
       "language": "secrets",
