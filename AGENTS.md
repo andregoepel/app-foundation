@@ -142,7 +142,7 @@ instead of recreating the configuration from memory.
 These rules and the C#, Blazor and testing sections below apply to .NET projects;
 Blazor rules apply only where Blazor is used. Other stacks use their own tooling.
 
-- Default stack: .NET 10, Blazor InteractiveServer, .NET Aspire,
+- Default stack: .NET 11, Blazor InteractiveServer, .NET Aspire,
   Marten + PostgreSQL, Wolverine. No EF Core.
 - Dependency order: `core` → `marten-*` → `app-foundation` → host apps.
   Never point a dependency backwards. `AndreGoepel.Core` permits only BCL
