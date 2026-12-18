@@ -67,9 +67,10 @@ public sealed class QuartzPersistentStoreRestartTests : IAsyncLifetime
         var notifications = _app.Services.GetRequiredService<ResourceNotificationService>();
         await notifications.WaitForResourceHealthyAsync(WebResourceName, startupCts.Token);
 
-        _connectionString =
-            await _app.GetConnectionStringAsync(DatabaseResourceName, startupCts.Token)
-            ?? throw new InvalidOperationException("Postgres resource has no connection string.");
+        _connectionString = await _app.GetConnectionStringAsync(
+            DatabaseResourceName,
+            startupCts.Token
+        ) ?? throw new InvalidOperationException("Postgres resource has no connection string.");
     }
 
     public async ValueTask DisposeAsync()

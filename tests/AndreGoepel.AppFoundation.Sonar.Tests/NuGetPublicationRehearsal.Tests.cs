@@ -26,9 +26,8 @@ public sealed class NuGetPublicationRehearsalTests
         Assert.Equal(Enumerable.Range(0, 12).Select(i => 6 + i * 2), fixture.Sink.ChecksAtUpload);
         Assert.Equal("login", fixture.Sink.Events[0]);
         Assert.Equal(13, fixture.Sink.Events.Count);
-        Assert.All(
-            fixture.Sink.Accepted,
-            upload => Assert.Equal(upload.Package.Sha256, upload.Hash)
+        Assert.All(fixture.Sink.Accepted, upload =>
+            Assert.Equal(upload.Package.Sha256, upload.Hash)
         );
     }
 
@@ -217,9 +216,8 @@ public sealed class NuGetPublicationRehearsalTests
         Assert.Equal(10, retry.Value!.Accepted.Length);
         Assert.Equal(checks + 4, fixture.Sink.ChecksAtLogin);
         Assert.Equal(remaining, fixture.Sink.Accepted.Select(a => a.Package.File));
-        Assert.All(
-            fixture.Sink.Accepted,
-            upload => Assert.Equal(upload.Package.Sha256, upload.Hash)
+        Assert.All(fixture.Sink.Accepted, upload =>
+            Assert.Equal(upload.Package.Sha256, upload.Hash)
         );
     }
 

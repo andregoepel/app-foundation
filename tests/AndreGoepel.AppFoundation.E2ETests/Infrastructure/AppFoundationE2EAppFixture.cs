@@ -120,8 +120,7 @@ public sealed class AppFoundationE2EAppFixture : E2EAppFixture
     /// </summary>
     private EndpointReference GetMailHogSmtpEndpoint()
     {
-        var builder =
-            _capture.Builder
+        var builder = _capture.Builder
             ?? throw new InvalidOperationException(
                 "The AppHost builder was not captured — InitializeAsync must run before this is called."
             );

@@ -89,10 +89,7 @@ public sealed class NuGetAcceptanceTagTests
     public void Capture_SameVersionWithDifferentTag_Rejects(string expected, string actual)
     {
         // Arrange
-        var release = NuGetPreparationContextTests.Release() with
-        {
-            Tag = expected,
-        };
+        var release = NuGetPreparationContextTests.Release() with { Tag = expected };
         var environment = NuGetPreparationContextTests.EnvironmentFor(release);
         var payload = NuGetPreparationContextTests.Payload(false, actual);
 

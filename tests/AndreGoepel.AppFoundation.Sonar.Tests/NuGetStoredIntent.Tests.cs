@@ -487,20 +487,17 @@ public sealed class NuGetStoredIntentTests
             DateTimeOffset? now = null
         )
         {
-            Now =
-                now
+            Now = now
                 ?? DateTimeOffset.Parse(
                     "2026-01-01T12:00:00Z",
                     System.Globalization.CultureInfo.InvariantCulture
                 );
             client = new HttpClient(this, disposeHandler: false);
-            Options =
-                options
+            Options = options
                 ?? NuGetHandoffOptions
                     .Parse(NuGetHandoffOptionsTests.Arguments(Root, "--nuget-verify-intent"))
                     .Value!;
-            Handoff =
-                handoff
+            Handoff = handoff
                 ?? new(
                     NuGetRelease
                         .Packages.SelectMany(id =>

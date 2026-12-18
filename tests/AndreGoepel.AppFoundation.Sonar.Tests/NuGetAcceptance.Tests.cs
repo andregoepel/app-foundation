@@ -43,9 +43,8 @@ public sealed class NuGetAcceptanceTests
             Assert.Contains(pair, p => p.GetProperty("file").GetString() == id + ".2.2.0.nupkg");
             Assert.Contains(pair, p => p.GetProperty("file").GetString() == id + ".2.2.0.snupkg");
         }
-        Assert.All(
-            packages,
-            package => Assert.Equal(NuGetRelease.Feed, package.GetProperty("feed").GetString())
+        Assert.All(packages, package =>
+            Assert.Equal(NuGetRelease.Feed, package.GetProperty("feed").GetString())
         );
         var firstBuild = fixture.Events.FindIndex(entry =>
             entry.StartsWith("command:dotnet clean", StringComparison.Ordinal)

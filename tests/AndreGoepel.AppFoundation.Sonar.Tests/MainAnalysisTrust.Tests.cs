@@ -174,9 +174,8 @@ public sealed class MainAnalysisTrustTests
 
         // Assert
         Assert.True(result.IsSuccess, result.Error);
-        var begin = Assert.Single(
-            fixture.Commands,
-            command => command.Contains("sonarscanner begin", StringComparison.Ordinal)
+        var begin = Assert.Single(fixture.Commands, command =>
+            command.Contains("sonarscanner begin", StringComparison.Ordinal)
         );
         Assert.Contains("/d:sonar.scm.disabled=false", begin);
         Assert.Contains("/d:sonar.scm.revision=" + MainFixture.Sha, begin);
