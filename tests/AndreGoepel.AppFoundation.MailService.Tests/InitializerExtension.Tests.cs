@@ -35,17 +35,13 @@ public sealed class InitializerExtensionTests
         builder.AddEmailService();
 
         // Assert — registration only; resolving requires Marten's IDocumentStore.
-        Assert.Contains(
-            builder.Services,
-            descriptor =>
-                descriptor.ServiceType == typeof(IEmailSettingsStore)
-                && descriptor.ImplementationType == typeof(MartenEmailSettingsStore)
+        Assert.Contains(builder.Services, descriptor =>
+            descriptor.ServiceType == typeof(IEmailSettingsStore)
+            && descriptor.ImplementationType == typeof(MartenEmailSettingsStore)
         );
-        Assert.Contains(
-            builder.Services,
-            descriptor =>
-                descriptor.ServiceType == typeof(IMailSettingsProvider)
-                && descriptor.ImplementationType == typeof(MailSettingsProvider)
+        Assert.Contains(builder.Services, descriptor =>
+            descriptor.ServiceType == typeof(IMailSettingsProvider)
+            && descriptor.ImplementationType == typeof(MailSettingsProvider)
         );
     }
 }

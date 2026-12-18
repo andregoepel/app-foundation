@@ -80,16 +80,16 @@ public static class Initialization
             identity.EnableUserRegistration = false;
             options.ConfigureIdentity?.Invoke(identity);
         });
-        var connectionString =
-            builder.Configuration.GetConnectionString(options.DatabaseConnectionName)
+        var connectionString = builder.Configuration.GetConnectionString(
+            options.DatabaseConnectionName
+        )
             ?? throw new InvalidOperationException(
                 $"Connection string '{options.DatabaseConnectionName}' not found."
             );
 
         // Default to additive-only (CreateOrUpdate) outside Development; a host can override, e.g. AutoCreate.None
         // for a least-privilege role with schema applied out-of-band. Shared with Quartz's provisioning below (#53).
-        var schemaCreation =
-            options.SchemaCreation
+        var schemaCreation = options.SchemaCreation
             ?? (builder.Environment.IsDevelopment() ? AutoCreate.All : AutoCreate.CreateOrUpdate);
 
         // Register the persistent store before AddMartenIdentityCleanup contributes its jobs. Quartz 4 keeps
@@ -197,8 +197,8 @@ public static class Initialization
     )
     {
         builder.Services.Configure<DataProtectionOptions>(dataProtection =>
-            dataProtection.ApplicationDiscriminator =
-                options.DataProtectionApplicationDiscriminator ?? options.WolverineServiceName
+            dataProtection.ApplicationDiscriminator = options.DataProtectionApplicationDiscriminator
+                ?? options.WolverineServiceName
         );
 
         builder
@@ -231,13 +231,11 @@ public static class Initialization
 
         // Idempotent qrtz_ provisioning must happen here, not in AddAppFoundation, which stays side-effect-free
         // against the connection string so it's testable without a reachable database (#129).
-        var connectionString =
-            app.Configuration.GetConnectionString(options.DatabaseConnectionName)
+        var connectionString = app.Configuration.GetConnectionString(options.DatabaseConnectionName)
             ?? throw new InvalidOperationException(
                 $"Connection string '{options.DatabaseConnectionName}' not found."
             );
-        var schemaCreation =
-            options.SchemaCreation
+        var schemaCreation = options.SchemaCreation
             ?? (app.Environment.IsDevelopment() ? AutoCreate.All : AutoCreate.CreateOrUpdate);
 
         if (QuartzSchemaProvisioner.ShouldProvision(schemaCreation))
@@ -396,8 +394,10 @@ public static class Initialization
         AppFoundationOptions options
     )
     {
-        var configuredRoles =
-            configuration.GetSection("AppFoundation:DefaultRoles").Get<List<DefaultRole>>() ?? [];
+        var configuredRoles = configuration
+            .GetSection("AppFoundation:DefaultRoles")
+            .Get<List<DefaultRole>>()
+            ?? [];
 
         foreach (var role in configuredRoles)
         {

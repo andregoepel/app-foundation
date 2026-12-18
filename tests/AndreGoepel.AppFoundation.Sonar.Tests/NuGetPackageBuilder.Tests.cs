@@ -43,22 +43,18 @@ public sealed class NuGetPackageBuilderTests
         {
             Assert.Equal(12, result.Value!.Length);
             Assert.Equal(6, runner.Commands.Count(args => args[1] == "pack"));
-            Assert.All(
-                runner.Commands.Where(args => args[1] == "pack"),
-                args =>
-                {
-                    Assert.Contains("--no-build", args);
-                    Assert.Contains("--no-restore", args);
-                    Assert.Contains("-p:Version=2.2.0", args);
-                    Assert.Contains("-p:RepositoryCommit=" + MainFixture.Sha, args);
-                }
-            );
+            Assert.All(runner.Commands.Where(args => args[1] == "pack"), args =>
+            {
+                Assert.Contains("--no-build", args);
+                Assert.Contains("--no-restore", args);
+                Assert.Contains("-p:Version=2.2.0", args);
+                Assert.Contains("-p:RepositoryCommit=" + MainFixture.Sha, args);
+            });
         }
         else if (fault != "pack")
             Assert.DoesNotContain(runner.Commands, args => args[1] == "pack");
-        Assert.DoesNotContain(
-            runner.Commands,
-            args => args.Contains("push") || args.Contains("login")
+        Assert.DoesNotContain(runner.Commands, args =>
+            args.Contains("push") || args.Contains("login")
         );
     }
 

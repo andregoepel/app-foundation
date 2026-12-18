@@ -27,8 +27,9 @@ internal static class QuartzSchemaProvisioner
 
     internal static string ReadScript()
     {
-        using var stream =
-            typeof(QuartzSchemaProvisioner).Assembly.GetManifestResourceStream(ScriptResourceName)
+        using var stream = typeof(QuartzSchemaProvisioner).Assembly.GetManifestResourceStream(
+            ScriptResourceName
+        )
             ?? throw new InvalidOperationException(
                 $"Embedded resource '{ScriptResourceName}' not found."
             );

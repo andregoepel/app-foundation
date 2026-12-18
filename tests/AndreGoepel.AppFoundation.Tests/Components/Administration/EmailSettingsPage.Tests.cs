@@ -96,11 +96,9 @@ public sealed class EmailSettingsPageTests : BunitContext
 
         // Assert
         cut.WaitForAssertion(() =>
-            Assert.Contains(
-                notificationService.Messages,
-                message =>
-                    message.Severity == NotificationSeverity.Error
-                    && message.Detail == "An SMTP password is required for the first save."
+            Assert.Contains(notificationService.Messages, message =>
+                message.Severity == NotificationSeverity.Error
+                && message.Detail == "An SMTP password is required for the first save."
             )
         );
     }

@@ -50,9 +50,8 @@ public sealed class NuGetIntentContextTests
         environment[name] = value;
 
         // Act
-        var result = NuGetIntentContext.Read(
-            Options(fixture.Root),
-            key => environment.GetValueOrDefault(key)
+        var result = NuGetIntentContext.Read(Options(fixture.Root), key =>
+            environment.GetValueOrDefault(key)
         );
 
         // Assert

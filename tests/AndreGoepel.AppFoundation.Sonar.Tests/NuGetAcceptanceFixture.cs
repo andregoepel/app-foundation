@@ -104,25 +104,21 @@ internal sealed class NuGetAcceptanceFixture : HttpMessageHandler, IProcessRunne
 
     internal void AssertNoPublication()
     {
-        Assert.DoesNotContain(
-            Commands,
-            command => command.Contains("push", StringComparison.Ordinal)
+        Assert.DoesNotContain(Commands, command =>
+            command.Contains("push", StringComparison.Ordinal)
         );
-        Assert.DoesNotContain(
-            Commands,
-            command => command.Contains("login", StringComparison.Ordinal)
+        Assert.DoesNotContain(Commands, command =>
+            command.Contains("login", StringComparison.Ordinal)
         );
         Assert.All(
             Events.Where(entry => entry.StartsWith("http:", StringComparison.Ordinal)),
             entry => Assert.StartsWith("http:GET:", entry)
         );
-        Assert.DoesNotContain(
-            Events,
-            entry => entry.Contains("nuget.org", StringComparison.Ordinal)
+        Assert.DoesNotContain(Events, entry =>
+            entry.Contains("nuget.org", StringComparison.Ordinal)
         );
-        Assert.DoesNotContain(
-            Events,
-            entry => entry.Contains("idtoken", StringComparison.OrdinalIgnoreCase)
+        Assert.DoesNotContain(Events, entry =>
+            entry.Contains("idtoken", StringComparison.OrdinalIgnoreCase)
         );
     }
 
