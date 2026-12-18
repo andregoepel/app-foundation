@@ -26,7 +26,7 @@ harness, including their acceptance evidence and remaining operational boundarie
 
 - .NET SDK **11.0.101**, pinned without roll-forward; PowerShell **7+**; Docker.
 - A local ASP.NET development certificate (`dotnet dev-certs https`) for E2E.
-- SonarQube Community Build **26.10.0.133078** on loopback port 9000, with a
+- SonarQube Community Build **26.12.0.136340** on loopback port 9000, with a
   separate server ID and an `app-foundation-local` project (optional local suffix).
 - The reviewed **AppFoundation PoC 1.0.0** gate/profiles from #241 assigned locally,
   with no coverage exclusions. Never supply a staging credential or project key.

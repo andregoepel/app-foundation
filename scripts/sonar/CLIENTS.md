@@ -1,7 +1,7 @@
 # Sonar and GitHub client decisions
 
 Issues: #253 and #254. Evaluated October 22, 2026 against the accepted
-app-foundation PoC and SonarQube Community Build `26.10.0.133078`.
+app-foundation PoC and SonarQube Community Build `26.12.0.136340`.
 
 ## Decisions
 
