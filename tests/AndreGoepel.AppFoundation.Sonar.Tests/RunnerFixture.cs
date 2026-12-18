@@ -38,7 +38,7 @@ internal sealed class RunnerFixture : IProcessRunner, ISonarClient, IDisposable
             "test-run"
         );
         Contract = new AnalysisContract(
-            "10.0.402",
+            "11.0.101",
             "local-version",
             "reviewed-gate",
             "Example.slnx",

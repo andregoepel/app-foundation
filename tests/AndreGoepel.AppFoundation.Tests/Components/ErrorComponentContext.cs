@@ -31,10 +31,12 @@ public abstract class ErrorComponentContext : BunitContext
             return new ValueTask<TValue>(result: default!);
         }
 
+#pragma warning disable BL0016 // The fake runtime forwards to its own overload; there is no real interop to guard.
         public ValueTask<TValue> InvokeAsync<TValue>(
             string identifier,
             CancellationToken cancellationToken,
             object?[]? args
         ) => InvokeAsync<TValue>(identifier, args);
+#pragma warning restore BL0016
     }
 }

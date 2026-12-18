@@ -1,12 +1,12 @@
 {
   "version": 2,
   "dependencies": {
-    "net10.0": {
+    "net11.0": {
       "AndreGoepel.Core": {
         "type": "Direct",
-        "requested": "[1.0.6, )",
-        "resolved": "1.0.6",
-        "contentHash": "m6G8gN+kkEU7dEe141tHbC5RbwS/V2Oh+kC52GEaZCGOUc+lccgNEIcoNn6UcYi70JA3/b/nF+fIws06Y/9lcQ=="
+        "requested": "[2.0.0, )",
+        "resolved": "2.0.0",
+        "contentHash": "erStKFJv4i5J07mM/WXdtuW7N6MI9fSC4MSpjwWQzpkQ1yQyWsMPglSz7ku5uYECoRDhZR4zFN2yPeUhPt2/Tw=="
       },
       "Octokit": {
         "type": "Direct",

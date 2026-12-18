@@ -216,7 +216,7 @@ internal sealed class MainFixture : IGitHubClient, ISonarClient
         {
             Project = MainPolicy.Project,
             ServerId = MainPolicy.ServerId,
-            Sdk = "10.0.402",
+            Sdk = "11.0.101",
             StartedAt = Now.AddMinutes(-1),
             AnalysisId = "analysis-id",
             Gate = Element(Gate()),

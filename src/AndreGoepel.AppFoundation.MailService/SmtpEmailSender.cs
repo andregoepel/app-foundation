@@ -1,3 +1,4 @@
+using MailKit;
 using MailKit.Net.Smtp;
 using MimeKit;
 
@@ -47,7 +48,7 @@ public class SmtpEmailSender(IMailSettingsProvider settingsProvider) : IEmailSen
         // advertise AUTH, and MailKit throws if AuthenticateAsync is called against such a
         // server.
         if (
-            client.Capabilities.HasFlag(SmtpCapabilities.Authentication)
+            client.Capabilities.Contains(SmtpCapability.Authentication)
             && !string.IsNullOrEmpty(configuration.Username)
         )
         {

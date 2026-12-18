@@ -10,7 +10,7 @@ namespace AndreGoepel.AppFoundation.Tests.Hosting;
 public sealed class AddAppFoundationAsyncDaemonTests
 {
     [Fact]
-    public void AddAppFoundation_DefaultOptions_LeavesAsyncDaemonDisabled()
+    public async Task AddAppFoundation_DefaultOptions_LeavesAsyncDaemonDisabled()
     {
         // Arrange — EnableAsyncDaemon defaults to false, so existing consumers see no
         // behavior change until they opt in (#153).
@@ -20,11 +20,11 @@ public sealed class AddAppFoundationAsyncDaemonTests
         builder.AddAppFoundation();
 
         // Assert
-        Assert.Equal(DaemonMode.Disabled, ResolveAsyncMode(builder));
+        Assert.Equal(DaemonMode.Disabled, await ResolveAsyncMode(builder));
     }
 
     [Fact]
-    public void AddAppFoundation_EnableAsyncDaemon_DefaultsToSoloMode()
+    public async Task AddAppFoundation_EnableAsyncDaemon_DefaultsToSoloMode()
     {
         // Arrange
         var builder = CreateBuilder();
@@ -33,11 +33,11 @@ public sealed class AddAppFoundationAsyncDaemonTests
         builder.AddAppFoundation(options => options.EnableAsyncDaemon = true);
 
         // Assert
-        Assert.Equal(DaemonMode.Solo, ResolveAsyncMode(builder));
+        Assert.Equal(DaemonMode.Solo, await ResolveAsyncMode(builder));
     }
 
     [Fact]
-    public void AddAppFoundation_EnableAsyncDaemonWithExplicitMode_UsesThatMode()
+    public async Task AddAppFoundation_EnableAsyncDaemonWithExplicitMode_UsesThatMode()
     {
         // Arrange
         var builder = CreateBuilder();
@@ -50,11 +50,11 @@ public sealed class AddAppFoundationAsyncDaemonTests
         });
 
         // Assert
-        Assert.Equal(DaemonMode.HotCold, ResolveAsyncMode(builder));
+        Assert.Equal(DaemonMode.HotCold, await ResolveAsyncMode(builder));
     }
 
     [Fact]
-    public void AddAppFoundation_AsyncDaemonModeWithoutEnabling_HasNoEffect()
+    public async Task AddAppFoundation_AsyncDaemonModeWithoutEnabling_HasNoEffect()
     {
         // Arrange — setting the mode alone must not turn the daemon on; EnableAsyncDaemon
         // is the single on/off switch.
@@ -64,12 +64,12 @@ public sealed class AddAppFoundationAsyncDaemonTests
         builder.AddAppFoundation(options => options.AsyncDaemonMode = DaemonMode.HotCold);
 
         // Assert
-        Assert.Equal(DaemonMode.Disabled, ResolveAsyncMode(builder));
+        Assert.Equal(DaemonMode.Disabled, await ResolveAsyncMode(builder));
     }
 
-    private static DaemonMode ResolveAsyncMode(WebApplicationBuilder builder)
+    private static async Task<DaemonMode> ResolveAsyncMode(WebApplicationBuilder builder)
     {
-        using var provider = builder.Services.BuildServiceProvider();
+        await using var provider = builder.Services.BuildServiceProvider();
         var store = provider.GetRequiredService<IDocumentStore>();
         return ((StoreOptions)store.Options).Projections.AsyncMode;
     }

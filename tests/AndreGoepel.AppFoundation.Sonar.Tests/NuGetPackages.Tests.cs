@@ -49,7 +49,7 @@ public sealed class NuGetPackagesTests
         Directory.CreateDirectory(directory);
         foreach (var id in NuGetRelease.Packages)
         {
-            var built = Path.Combine(release.Root, "src", id, "bin/Release/net10.0");
+            var built = Path.Combine(release.Root, "src", id, "bin/Release/net11.0");
             Directory.CreateDirectory(built);
             File.WriteAllText(Path.Combine(built, id + ".dll"), "assembly");
             File.WriteAllText(Path.Combine(built, id + ".pdb"), "symbols");
@@ -82,9 +82,9 @@ public sealed class NuGetPackagesTests
                     || (binary == ".pdb" && fault == "wrong-symbols")
                 )
                     content = "tampered";
-                WriteEntry(archive, $"lib/net10.0/{id}{binary}", content);
+                WriteEntry(archive, $"lib/net11.0/{id}{binary}", content);
                 if (fault == "duplicate-entry")
-                    WriteEntry(archive, $"lib/net10.0/{id}{binary}", content);
+                    WriteEntry(archive, $"lib/net11.0/{id}{binary}", content);
             }
         }
         if (fault == "extra-package")

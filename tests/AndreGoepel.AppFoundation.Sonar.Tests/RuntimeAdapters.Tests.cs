@@ -23,7 +23,7 @@ public sealed class RuntimeAdaptersTests
         // Assert
         Assert.True(result.IsSuccess, result.Error);
         Assert.Equal(0, result.Value!.ExitCode);
-        Assert.StartsWith("10.", result.Value.Text);
+        Assert.StartsWith("11.", result.Value.Text);
     }
 
     [Fact]

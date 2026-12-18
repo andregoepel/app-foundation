@@ -18,7 +18,7 @@ internal sealed class ReleaseFixture : IGitHubArtifacts, IProcessRunner, IDispos
     internal NuGetRelease Release => new(Root, MainFixture.Sha, "2.2.0", 100, null);
     internal AnalysisContract Contract { get; } =
         new(
-            "10.0.402",
+            "11.0.101",
             "server-version",
             MainFixture.GateName,
             "Example.slnx",

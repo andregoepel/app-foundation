@@ -71,7 +71,7 @@ jobs:
           dotnet dev-certs https
           dotnet restore AndreGoepel.AppFoundation.slnx --locked-mode
           dotnet build tests/AndreGoepel.AppFoundation.E2ETests/AndreGoepel.AppFoundation.E2ETests.csproj -c Release --no-restore -p:SonarQubeTargetsImported=true
-          pwsh tests/AndreGoepel.AppFoundation.E2ETests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+          pwsh tests/AndreGoepel.AppFoundation.E2ETests/bin/Release/net11.0/playwright.ps1 install --with-deps chromium
 
       - name: Prepare NuGet batch
         id: batch
