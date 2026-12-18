@@ -1,6 +1,6 @@
 {
   "sdk": "11.0.101",
-  "serverVersion": "26.10.0.133078",
+  "serverVersion": "26.12.0.136340",
   "gate": "AppFoundation PoC 1.0.0",
   "solution": "AndreGoepel.AppFoundation.slnx",
   "tests": {
