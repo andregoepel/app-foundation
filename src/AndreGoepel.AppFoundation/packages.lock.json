@@ -4,9 +4,9 @@
     "net11.0": {
       "AndreGoepel.Design.Blazor": {
         "type": "Direct",
-        "requested": "[2.0.0, )",
-        "resolved": "2.0.0",
-        "contentHash": "i18co0/PRUo7WilUtDK3zHeA+r09d0d4mBc3wp1HUHNlWW8uDD94e4ux4w/ev0QnUf09ZT3QYN+C0b7XC0/5MA==",
+        "requested": "[2.0.1, )",
+        "resolved": "2.0.1",
+        "contentHash": "eO+Gf+cXl7eO+wo6bY2Fzo9n/1+StKEF11RxI6SAv62m0ApzJt/CukbMQj/fRDtciM8LNSQbHSX5b+aTV0pXow==",
         "dependencies": {
           "Radzen.Blazor": "13.8.0"
         }

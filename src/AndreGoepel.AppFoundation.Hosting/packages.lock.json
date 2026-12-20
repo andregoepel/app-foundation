@@ -596,7 +596,7 @@
         "dependencies": {
           "AndreGoepel.AppFoundation.Core": "[2.1.0, )",
           "AndreGoepel.AppFoundation.MailService": "[2.1.0, )",
-          "AndreGoepel.Design.Blazor": "[2.0.0, )",
+          "AndreGoepel.Design.Blazor": "[2.0.1, )",
           "AndreGoepel.Marten.Identity.Blazor": "[3.0.1, )",
           "Marten": "[10.4.0, )",
           "Npgsql": "[11.0.0, )",
@@ -638,9 +638,9 @@
       },
       "AndreGoepel.Design.Blazor": {
         "type": "CentralTransitive",
-        "requested": "[2.0.0, )",
-        "resolved": "2.0.0",
-        "contentHash": "i18co0/PRUo7WilUtDK3zHeA+r09d0d4mBc3wp1HUHNlWW8uDD94e4ux4w/ev0QnUf09ZT3QYN+C0b7XC0/5MA==",
+        "requested": "[2.0.1, )",
+        "resolved": "2.0.1",
+        "contentHash": "eO+Gf+cXl7eO+wo6bY2Fzo9n/1+StKEF11RxI6SAv62m0ApzJt/CukbMQj/fRDtciM8LNSQbHSX5b+aTV0pXow==",
         "dependencies": {
           "Radzen.Blazor": "13.8.0"
         }
