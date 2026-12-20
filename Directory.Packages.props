@@ -27,7 +27,7 @@
   </ItemGroup>
   <ItemGroup Label="AndreGoepel">
     <PackageVersion Include="AndreGoepel.Core" Version="2.0.0" />
-    <PackageVersion Include="AndreGoepel.Design.Blazor" Version="2.0.0" />
+    <PackageVersion Include="AndreGoepel.Design.Blazor" Version="2.0.1" />
     <PackageVersion Include="AndreGoepel.Marten.Identity.Blazor" Version="3.0.1" />
     <PackageVersion Include="AndreGoepel.Marten.Testing" Version="2.0.5" />
     <PackageVersion Include="AndreGoepel.Marten.Configuration" Version="2.0.0" />
