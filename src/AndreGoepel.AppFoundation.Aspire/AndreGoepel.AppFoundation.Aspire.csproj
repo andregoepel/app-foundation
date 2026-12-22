@@ -22,5 +22,7 @@
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />
     <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <!-- GHSA-r5w3-c3gf-w53h: patch the transitive YamlDotNet dependency of Aspire. -->
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 </Project>
