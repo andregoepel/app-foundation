@@ -7,6 +7,8 @@
     <PackageVersion Include="Aspire.Hosting.Docker" Version="17.0.2" />
     <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.2" />
     <PackageVersion Include="Aspire.Hosting.Testing" Version="17.0.2" />
+    <!-- GHSA-r5w3-c3gf-w53h: patch the transitive YamlDotNet dependency of Aspire. -->
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
   <ItemGroup Label="Marten">
     <PackageVersion Include="Marten" Version="10.4.0" />
