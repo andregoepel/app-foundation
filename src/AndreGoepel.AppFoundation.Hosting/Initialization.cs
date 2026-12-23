@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Net;
 using System.Security.Cryptography.X509Certificates;
+using System.Threading.RateLimiting;
 using AndreGoepel.AppFoundation.Hosting.DataProtection;
 using AndreGoepel.AppFoundation.Hosting.Quartz;
 using AndreGoepel.AppFoundation.MailService;
@@ -20,6 +22,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.HttpsPolicy;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -59,6 +62,9 @@ public static class Initialization
         // First-run default-role ladder can also be supplied via config (#103).
         MergeDefaultRolesConfiguration(builder.Configuration, options);
 
+        // Identity HTTP throttling limits can be tuned per environment via config (#376).
+        MergeIdentityRateLimitConfiguration(builder.Configuration, options);
+
         // Read by UseAppFoundation to configure forwarded headers.
         builder.Services.AddSingleton(options);
 
@@ -70,6 +76,9 @@ public static class Initialization
 
         // Hardened HSTS default (365-day max age, includeSubDomains, preload) replacing the framework's own (#124).
         builder.Services.AddHsts(hsts => ConfigureHsts(hsts, options));
+
+        // Per-IP throttling for the identity HTTP endpoints; applied in UseAppFoundation (#376).
+        AddIdentityRateLimiter(builder.Services, options);
 
         builder.AddServiceDefaults();
 
@@ -285,6 +294,13 @@ public static class Initialization
 
         app.UseForwardedHeaders(forwardedOptions);
 
+        // After UseForwardedHeaders so the per-IP partition sees the real client address, and early
+        // so a flood on the identity HTTP endpoints is rejected (429) before auth/identity run (#376).
+        if (options.IdentityRateLimit.Enabled)
+        {
+            app.UseRateLimiter();
+        }
+
         if (!app.Environment.IsDevelopment())
         {
             app.UseExceptionHandler("/Error", createScopeForErrors: true);
@@ -418,6 +434,105 @@ public static class Initialization
             }
         }
     }
+
+    // Binds AppFoundation:IdentityRateLimit onto options.IdentityRateLimit; configuration overrides code so
+    // limits are tunable per environment (#376). Absent keys leave the compiled defaults untouched.
+    internal static void MergeIdentityRateLimitConfiguration(
+        IConfiguration configuration,
+        AppFoundationOptions options
+    )
+    {
+        configuration.GetSection("AppFoundation:IdentityRateLimit").Bind(options.IdentityRateLimit);
+    }
+
+    // The identity HTTP endpoints share the "/Account" route group (see MapAdditionalIdentityEndpoints).
+    internal const string IdentityHttpEndpointPrefix = "/Account";
+
+    // Registers the per-IP limiter for the identity HTTP endpoints. No-op when disabled, so UseRateLimiter
+    // (gated on the same flag) is never wired without its services (#376).
+    private static void AddIdentityRateLimiter(
+        IServiceCollection services,
+        AppFoundationOptions options
+    )
+    {
+        if (!options.IdentityRateLimit.Enabled)
+        {
+            return;
+        }
+
+        services.AddRateLimiter(limiter =>
+        {
+            ConfigureIdentityRateLimiter(limiter, options.IdentityRateLimit);
+            options.ConfigureRateLimiter?.Invoke(limiter);
+        });
+    }
+
+    // Shared with the tests so the exact production limiter can be exercised over a TestServer without a
+    // database: a global limiter that partitions the identity HTTP endpoints by client IP and leaves every
+    // other request unlimited, rejecting over-limit requests with 429 + Retry-After (#376).
+    internal static void ConfigureIdentityRateLimiter(
+        RateLimiterOptions limiter,
+        IdentityRateLimitOptions options
+    )
+    {
+        limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+        limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+            IsIdentityHttpEndpoint(context.Request)
+                ? RateLimitPartition.GetFixedWindowLimiter(
+                    ResolveClientPartitionKey(context),
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = options.PermitLimit,
+                        Window = options.Window,
+                        QueueLimit = options.QueueLimit,
+                        QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                        AutoReplenishment = true,
+                    }
+                )
+                : RateLimitPartition.GetNoLimiter(string.Empty)
+        );
+
+        limiter.OnRejected = (rejected, _) =>
+        {
+            if (rejected.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+            {
+                rejected.HttpContext.Response.Headers.RetryAfter = (
+                    (int)Math.Ceiling(retryAfter.TotalSeconds)
+                ).ToString(CultureInfo.InvariantCulture);
+            }
+
+            return ValueTask.CompletedTask;
+        };
+    }
+
+    // True for the identity HTTP endpoints MapAdditionalIdentityEndpoints maps: every POST under /Account
+    // (logout, the passkey ceremonies, the account-management form posts) plus the GET sign-out redirect.
+    // The /Account Razor pages are GET renders served over the Blazor circuit, so they stay out — that
+    // surface is throttled at the circuit layer, not here.
+    internal static bool IsIdentityHttpEndpoint(HttpRequest request)
+    {
+        if (
+            !request.Path.StartsWithSegments(
+                IdentityHttpEndpointPrefix,
+                StringComparison.OrdinalIgnoreCase
+            )
+        )
+        {
+            return false;
+        }
+
+        return HttpMethods.IsPost(request.Method)
+            || request.Path.Equals(
+                $"{IdentityHttpEndpointPrefix}/SignOutAndRedirect",
+                StringComparison.OrdinalIgnoreCase
+            );
+    }
+
+    // Partitions by the (already proxy-resolved — UseForwardedHeaders runs first) client IP. An unknown
+    // peer address shares one bucket rather than slipping past the limiter.
+    private static string ResolveClientPartitionKey(HttpContext context) =>
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
     // Trusts X-Forwarded-For/Proto only from configured proxies, or any origin in Development; otherwise keeps
     // the framework's loopback-only default so arbitrary clients can't spoof the client IP/scheme (#51).

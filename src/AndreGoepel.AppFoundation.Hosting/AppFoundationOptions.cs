@@ -4,6 +4,7 @@ using JasperFx.Events.Daemon;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpsPolicy;
+using Microsoft.AspNetCore.RateLimiting;
 using Wolverine;
 
 namespace AndreGoepel.AppFoundation.Hosting;
@@ -175,6 +176,28 @@ public sealed class AppFoundationOptions
     /// </para>
     /// </summary>
     public IList<DefaultRole> DefaultRoles { get; } = new List<DefaultRole>();
+
+    /// <summary>
+    /// Per-client-IP throttling for the identity <b>HTTP</b> endpoints (logout, passkey
+    /// ceremonies, and the authenticated account-management form posts under <c>/Account</c>).
+    /// Enabled by default; see <see cref="IdentityRateLimitOptions"/> for the knobs and their
+    /// defaults. Also bindable from configuration under
+    /// <c>AppFoundation:IdentityRateLimit</c>, which overrides what is set here in code.
+    /// <para>
+    /// This throttles the non-circuit HTTP surface only; the interactive login/2FA/recovery
+    /// flows run over SignalR circuits and are rate-limited in the identity store layer.
+    /// </para>
+    /// </summary>
+    public IdentityRateLimitOptions IdentityRateLimit { get; } = new();
+
+    /// <summary>
+    /// Optional extension point on the <see cref="RateLimiterOptions"/>, invoked after the
+    /// foundation registers its identity HTTP limiter (the per-IP global limiter, the
+    /// <c>429</c> rejection status, and the <c>Retry-After</c> header). Use it for full
+    /// control — e.g. to register additional named policies for a host's own endpoints.
+    /// Not invoked when <see cref="IdentityRateLimitOptions.Enabled"/> is <c>false</c>.
+    /// </summary>
+    public Action<RateLimiterOptions>? ConfigureRateLimiter { get; set; }
 
     /// <summary>
     /// Opt in to Marten's async daemon, which runs async projections and subscriptions
