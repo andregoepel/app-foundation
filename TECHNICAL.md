@@ -100,7 +100,7 @@ In order:
 8. `AddMarten(...)` with `InitializeIdentity()` and `AutoCreateSchemaObjects` set to step 5's
    resolved mode, `IntegrateWithWolverine()`.
 9. Memory cache, `IHttpContextAccessor`, Radzen `NotificationService`.
-10. `UseWolverine(...)` — durable inbox/outbox on all endpoints, handler discovery of the MailService assembly, service name `options.WolverineServiceName`.
+10. `UseWolverine(...)` — durability enrolled on all listeners, all sending endpoints, **and all local queues** (the first two exclude local queues, and the mail handler runs off one — §5), handler discovery of the MailService assembly, service name `options.WolverineServiceName`.
 11. `AddEmailService()` (§5), DataProtection with a Marten-persisted key ring and optional
     certificate encryption at rest (§7), `AddRadzenComponents()`, `AddHeaderPropagation()`.
 
@@ -188,11 +188,12 @@ account/administration *identity* pages come from `AndreGoepel.Marten.Identity.B
 
 ## 5. Mail service
 
-Email is decoupled from the web request via Wolverine with a Marten-backed durable outbox:
+Email is decoupled from the web request via Wolverine, backed by a Marten-persisted durable
+local queue:
 
 ```
 IdentityEmailSender (Hosting)
-  └── IMessageBus.SendAsync(MailMessage)          [Wolverine, durable outbox]
+  └── IMessageBus.SendAsync(MailMessage)          [Wolverine → durable local queue]
         └── SendEmailMessageHandler               [WolverineHandler]
               └── IEmailSender.SendAsync(...)
                     └── SmtpEmailSender            [MailKit] → SMTP
@@ -205,8 +206,19 @@ IdentityEmailSender (Hosting)
 - `AddEmailService()` binds + validates the config and registers `SmtpEmailSender`,
   `IMailSettingsProvider` and `IEmailSettingsStore`.
 
-Persisting the message to PostgreSQL before SMTP delivery guarantees at-least-once delivery
-across restarts.
+`MailMessage` has only an in-process handler, so Wolverine routes it to a **local queue**.
+Local queues default to `BufferedInMemory` and are deliberately *not* touched by
+`UseDurableInboxOnAllListeners()` / `UseDurableOutboxOnAllSendingEndpoints()` — those target
+external listeners and senders. `UseDurableLocalQueues()` (step 10 above) is therefore what
+enrolls the mail queue into durability: the envelope is persisted to PostgreSQL before SMTP
+delivery, which is what makes delivery at-least-once across a crash or restart.
+
+Because a durable `MailMessage` body carries a short-lived token and the recipient's address, two
+controls keep it from lingering in the store: `MailMessage` is marked `[DeliverWithin(1h)]` (an
+envelope still undelivered after the window is dropped rather than persisted indefinitely), and
+`SendEmailMessageHandler.Configure` retries a failed send a few times with a short cooldown and
+then **discards** it rather than moving the token-bearing body to the dead-letter table — the
+token expires and the user can re-request (#55).
 
 ### Database-backed settings (from 1.1.0)
 
