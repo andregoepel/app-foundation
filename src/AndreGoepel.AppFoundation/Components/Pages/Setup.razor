@@ -8,6 +8,7 @@
 @using AndreGoepel.Marten.Identity.Services
 @using AndreGoepel.Marten.Identity.Users
 @using AndreGoepel.AppFoundation
+@using AndreGoepel.AppFoundation.Setup
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.AspNetCore.WebUtilities
 @using global::Marten
@@ -98,23 +99,6 @@
 
         try
         {
-            // Re-assert setup is still incomplete immediately before creating the
-            // root admin. OnInitializedAsync guards the initial render and the
-            // SetupRedirectMiddleware blocks fresh GETs of /Setup once an admin
-            // exists, but neither re-runs for a submit on an already-open circuit —
-            // so a circuit opened during the first-run window could otherwise mint a
-            // second root administrator. Fail closed here (#52).
-            if (await SetupCompletion.IsCompleteAsync(QuerySession))
-            {
-                NotificationService.Notify(
-                    NotificationSeverity.Info,
-                    T("Setup.AlreadyCompletedTitle"),
-                    T("Setup.AlreadyCompletedMessage")
-                );
-                NavigationManager.NavigateTo("/", forceLoad: true);
-                return;
-            }
-
             var user = new User
             {
                 Email = Input.Email,
@@ -125,10 +109,32 @@
 
             await UserStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
 
-            var createResult = await UserManager.CreateAsync(user, Input.Password);
-            if (!createResult.Succeeded)
+            // Serialize the completion re-check and the create across every circuit in this
+            // process, re-checking inside the lock, so two submissions racing during the
+            // first-run window cannot both mint a root administrator. OnInitializedAsync and
+            // SetupRedirectMiddleware guard GETs but neither re-runs for a submit on an
+            // already-open circuit; the gate fails closed here (APF-6 #373, building on #52).
+            IdentityResult? createResult = null;
+            var proceeded = await RootAdminSetupGate.TryCreateAsync(
+                ct => SetupCompletion.IsCompleteAsync(QuerySession, ct),
+                async _ => createResult = await UserManager.CreateAsync(user, Input.Password),
+                CancellationToken.None
+            );
+
+            if (!proceeded)
             {
-                foreach (var error in createResult.Errors)
+                NotificationService.Notify(
+                    NotificationSeverity.Info,
+                    T("Setup.AlreadyCompletedTitle"),
+                    T("Setup.AlreadyCompletedMessage")
+                );
+                NavigationManager.NavigateTo("/", forceLoad: true);
+                return;
+            }
+
+            if (createResult is null || !createResult.Succeeded)
+            {
+                foreach (var error in createResult?.Errors ?? [])
                 {
                     NotificationService.Notify(
                         NotificationSeverity.Error,
