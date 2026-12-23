@@ -30,6 +30,20 @@ configuration repository. Edit the shared sources, not this section. -->
 - Write identifiers, code comments, documentation, tests, commits, branch names,
   GitHub issues and pull requests in English, subject to repository exceptions.
 
+## Code comments
+
+- Default to no comment. Names and structure must explain the code; if they
+  do not, refactor first.
+- Comment only a non-obvious constraint or surprising external behavior that a
+  reader would otherwise break. Use one short line.
+- Never narrate code, justify the approach, describe the change or cite issue,
+  PR or finding IDs. That belongs in the commit message or pull request.
+- This also covers doc comments, tests, scripts, YAML and CSS. Give public
+  library APIs a one-sentence summary only where the name is not enough.
+- Before finishing, reread every comment you added and delete or shorten it.
+- Exempt: comments required by other rules, such as `// Arrange` or version
+  comments on pinned actions.
+
 ## Pull Request Reviews
 
 - Publish every substantiated, actionable PR review finding as a separate inline
@@ -171,11 +185,7 @@ Blazor rules apply only where Blazor is used. Other stacks use their own tooling
 - Use `#region` / `#endregion` to group sections, not decorative dash
   comments
 - Follow clean code principles: small focused methods, meaningful names,
-  single responsibility. Code must explain itself — if it needs a comment
-  to be understood, refactor instead.
-- Code comments are a last resort: only for non-obvious constraints or
-  genuinely surprising behavior, kept to one short line — never to narrate
-  what the code does. When in doubt, leave the comment out.
+  single responsibility
 
 ## Patterns
 - Primary constructors for DI
