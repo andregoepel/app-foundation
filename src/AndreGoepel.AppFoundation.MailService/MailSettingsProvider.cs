@@ -32,7 +32,7 @@ public sealed class MailSettingsProvider(
             SenderEmail = document.SenderEmail,
             Server = document.Server,
             Port = document.Port,
-            UseSsl = document.UseSsl,
+            Encryption = document.ResolveEncryption(),
             Username = document.Username,
             Password = protector.Unprotect(document.ProtectedPassword),
             Html = document.Html,

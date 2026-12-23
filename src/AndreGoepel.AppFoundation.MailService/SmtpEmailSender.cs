@@ -1,5 +1,6 @@
 using MailKit;
 using MailKit.Net.Smtp;
+using MailKit.Security;
 using MimeKit;
 
 namespace AndreGoepel.AppFoundation.MailService;
@@ -39,7 +40,7 @@ public class SmtpEmailSender(IMailSettingsProvider settingsProvider) : IEmailSen
         await client.ConnectAsync(
             configuration.Server,
             configuration.Port,
-            configuration.UseSsl,
+            ResolveSecureSocketOptions(configuration.Encryption),
             cancellationToken
         );
 
@@ -62,4 +63,17 @@ public class SmtpEmailSender(IMailSettingsProvider settingsProvider) : IEmailSen
         await client.SendAsync(message, cancellationToken);
         await client.DisconnectAsync(true, cancellationToken);
     }
+
+    // Maps every configured mode to a concrete, fail-closed SecureSocketOptions. Crucially this
+    // never yields StartTlsWhenAvailable (MailKit's opportunistic mode, which silently connects
+    // in cleartext when the server does not advertise STARTTLS); StartTls is required, so a
+    // misconfigured port can no longer leak credentials over the wire (APF-5, #372). Unknown
+    // values fail closed to required STARTTLS.
+    internal static SecureSocketOptions ResolveSecureSocketOptions(SmtpEncryption encryption) =>
+        encryption switch
+        {
+            SmtpEncryption.SslOnConnect => SecureSocketOptions.SslOnConnect,
+            SmtpEncryption.None => SecureSocketOptions.None,
+            _ => SecureSocketOptions.StartTls,
+        };
 }

@@ -1,3 +1,4 @@
+using MailKit.Security;
 using MimeKit;
 
 namespace AndreGoepel.AppFoundation.MailService.Tests;
@@ -178,6 +179,39 @@ public sealed class SmtpEmailSenderTests
 
         // Assert
         Assert.Equal(2, provider.GetCallCount);
+    }
+
+    [Theory]
+    [InlineData(SmtpEncryption.StartTls, SecureSocketOptions.StartTls)]
+    [InlineData(SmtpEncryption.SslOnConnect, SecureSocketOptions.SslOnConnect)]
+    [InlineData(SmtpEncryption.None, SecureSocketOptions.None)]
+    public void ResolveSecureSocketOptions_MapsEachModeToConcreteOption(
+        SmtpEncryption encryption,
+        SecureSocketOptions expected
+    )
+    {
+        // Act
+        var options = SmtpEmailSender.ResolveSecureSocketOptions(encryption);
+
+        // Assert
+        Assert.Equal(expected, options);
+    }
+
+    [Theory]
+    [InlineData(SmtpEncryption.StartTls)]
+    [InlineData(SmtpEncryption.SslOnConnect)]
+    [InlineData(SmtpEncryption.None)]
+    public void ResolveSecureSocketOptions_NeverSelectsAnOpportunisticMode(
+        SmtpEncryption encryption
+    )
+    {
+        // Act
+        var options = SmtpEmailSender.ResolveSecureSocketOptions(encryption);
+
+        // Assert — the opportunistic modes that silently fall back to cleartext (APF-5) must
+        // never be chosen; StartTls is required, not "when available".
+        Assert.NotEqual(SecureSocketOptions.StartTlsWhenAvailable, options);
+        Assert.NotEqual(SecureSocketOptions.Auto, options);
     }
 
     #region Test doubles

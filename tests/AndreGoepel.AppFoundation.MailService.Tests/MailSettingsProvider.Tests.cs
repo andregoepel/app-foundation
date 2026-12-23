@@ -39,6 +39,7 @@ public sealed class MailSettingsProviderTests
         Assert.Equal(2525, configuration.Port);
         Assert.Equal("db-secret", configuration.Password);
         Assert.False(configuration.Html);
+        Assert.Equal(SmtpEncryption.SslOnConnect, configuration.Encryption);
     }
 
     [Fact]

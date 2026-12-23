@@ -31,7 +31,7 @@ public sealed class EmailSettingsPageTests : BunitContext
             SenderEmail = "mail@acme.example",
             Server = "smtp.acme.example",
             Port = 2525,
-            UseSsl = true,
+            Encryption = SmtpEncryption.SslOnConnect,
             Username = "acme-user",
             Html = true,
             HasPassword = true,
@@ -74,6 +74,7 @@ public sealed class EmailSettingsPageTests : BunitContext
                         settings != null
                         && settings.SenderName == "Acme Mailer"
                         && settings.Port == 2525
+                        && settings.Encryption == SmtpEncryption.SslOnConnect
                     ),
                     null,
                     Arg.Any<CancellationToken>()

@@ -10,7 +10,7 @@ public sealed record MailConfiguration
 
     public int Port { get; init; } = 587;
 
-    public bool UseSsl { get; init; }
+    public SmtpEncryption Encryption { get; init; } = SmtpEncryption.StartTls;
 
     public string Username { get; init; } = "";
 

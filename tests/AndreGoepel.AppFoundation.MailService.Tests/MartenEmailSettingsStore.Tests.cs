@@ -38,6 +38,63 @@ public sealed class MartenEmailSettingsStoreTests
         Assert.Equal("DB Sender", settings.SenderName);
         Assert.Equal(2525, settings.Port);
         Assert.True(settings.HasPassword);
+        Assert.Equal(SmtpEncryption.SslOnConnect, settings.Encryption);
+    }
+
+    [Theory]
+    [InlineData(true, SmtpEncryption.SslOnConnect)]
+    [InlineData(false, SmtpEncryption.StartTls)]
+    public async Task LoadAsync_LegacyRecordWithoutEncryption_MigratesFromUseSsl(
+        bool useSsl,
+        SmtpEncryption expected
+    )
+    {
+        // Arrange — a record written before SmtpEncryption existed carries only UseSsl.
+        store
+            .LoadAsync<EmailSettingsDocument>(Arg.Any<CancellationToken>())
+            .Returns(
+                new EmailSettingsDocument
+                {
+                    SenderName = "S",
+                    SenderEmail = "s@example.com",
+                    Server = "smtp",
+                    Username = "u",
+                    ProtectedPassword = "protected",
+                    UseSsl = useSsl,
+                }
+            );
+
+        // Act
+        var settings = await BuildStore().LoadAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(expected, settings.Encryption);
+    }
+
+    [Fact]
+    public async Task LoadAsync_RecordWithEncryption_TakesPrecedenceOverLegacyFlag()
+    {
+        // Arrange — legacy flag and the new field deliberately disagree.
+        store
+            .LoadAsync<EmailSettingsDocument>(Arg.Any<CancellationToken>())
+            .Returns(
+                new EmailSettingsDocument
+                {
+                    SenderName = "S",
+                    SenderEmail = "s@example.com",
+                    Server = "smtp",
+                    Username = "u",
+                    ProtectedPassword = "protected",
+                    UseSsl = true,
+                    Encryption = SmtpEncryption.None,
+                }
+            );
+
+        // Act
+        var settings = await BuildStore().LoadAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(SmtpEncryption.None, settings.Encryption);
     }
 
     [Fact]
@@ -90,6 +147,38 @@ public sealed class MartenEmailSettingsStoreTests
         await store
             .Received(1)
             .SaveAsync(Arg.Any<EmailSettingsDocument>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task SaveAsync_PersistsEncryptionAndKeepsLegacyFlagCoherent()
+    {
+        // Arrange
+        var emailStore = BuildStore();
+        EmailSettingsDocument? stored = null;
+        // Substitute configuration call, not a real invocation — discard is intentional.
+        _ = store.SaveAsync(
+            Arg.Do<EmailSettingsDocument>(document => stored = document),
+            Arg.Any<CancellationToken>()
+        );
+
+        // Act
+        await emailStore.SaveAsync(
+            new EmailSettings
+            {
+                SenderName = "S",
+                SenderEmail = "s@example.com",
+                Server = "smtp",
+                Username = "u",
+                Encryption = SmtpEncryption.SslOnConnect,
+            },
+            "new-secret",
+            TestContext.Current.CancellationToken
+        );
+
+        // Assert
+        Assert.NotNull(stored);
+        Assert.Equal(SmtpEncryption.SslOnConnect, stored.Encryption);
+        Assert.True(stored.UseSsl);
     }
 
     [Fact]
