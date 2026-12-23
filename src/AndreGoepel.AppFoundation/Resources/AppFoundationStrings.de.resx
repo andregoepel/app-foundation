@@ -125,7 +125,10 @@
   <data name="EmailSettings.PasswordLabel" xml:space="preserve"><value><![CDATA[Passwort]]></value></data>
   <data name="EmailSettings.PasswordPlaceholder" xml:space="preserve"><value><![CDATA[Leer lassen, um das aktuelle beizubehalten]]></value></data>
   <data name="EmailSettings.PasswordRequired" xml:space="preserve"><value><![CDATA[Passwort ist erforderlich]]></value></data>
-  <data name="EmailSettings.UseSslLabel" xml:space="preserve"><value><![CDATA[SSL verwenden]]></value></data>
+  <data name="EmailSettings.EncryptionLabel" xml:space="preserve"><value><![CDATA[Verschlüsselung]]></value></data>
+  <data name="EmailSettings.EncryptionStartTls" xml:space="preserve"><value><![CDATA[STARTTLS (erforderlich)]]></value></data>
+  <data name="EmailSettings.EncryptionSslOnConnect" xml:space="preserve"><value><![CDATA[SSL/TLS beim Verbinden]]></value></data>
+  <data name="EmailSettings.EncryptionNone" xml:space="preserve"><value><![CDATA[Keine (nur lokale Relays)]]></value></data>
   <data name="EmailSettings.HtmlEmailsLabel" xml:space="preserve"><value><![CDATA[HTML-E-Mails]]></value></data>
   <data name="EmailSettings.DiscardButton" xml:space="preserve"><value><![CDATA[Verwerfen]]></value></data>
   <data name="EmailSettings.SaveButton" xml:space="preserve"><value><![CDATA[Änderungen speichern]]></value></data>

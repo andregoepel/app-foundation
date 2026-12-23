@@ -23,6 +23,19 @@ public sealed class EmailSettingsDocument
 
     public int Port { get; init; } = 587;
 
+    /// <summary>
+    /// Transport security. Nullable so a record written before <see cref="SmtpEncryption"/>
+    /// existed (which carried only <see cref="UseSsl"/>) is migrated on load rather than
+    /// defaulting silently (APF-5, #372).
+    /// </summary>
+    public SmtpEncryption? Encryption { get; init; }
+
+    /// <summary>
+    /// Legacy flag retained only to migrate pre-<see cref="Encryption"/> records on load:
+    /// <c>true</c> → <see cref="SmtpEncryption.SslOnConnect"/>, <c>false</c> →
+    /// <see cref="SmtpEncryption.StartTls"/>. New saves keep it coherent with
+    /// <see cref="Encryption"/>.
+    /// </summary>
     public bool UseSsl { get; init; }
 
     public required string Username { get; init; }
@@ -30,4 +43,11 @@ public sealed class EmailSettingsDocument
     public required string ProtectedPassword { get; init; }
 
     public bool Html { get; init; } = true;
+
+    /// <summary>
+    /// The effective encryption, migrating a legacy record that predates
+    /// <see cref="Encryption"/> (<c>null</c>) from its <see cref="UseSsl"/> flag.
+    /// </summary>
+    internal SmtpEncryption ResolveEncryption() =>
+        Encryption ?? (UseSsl ? SmtpEncryption.SslOnConnect : SmtpEncryption.StartTls);
 }

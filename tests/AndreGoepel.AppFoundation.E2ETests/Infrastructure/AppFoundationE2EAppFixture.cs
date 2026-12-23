@@ -85,6 +85,12 @@ public sealed class AppFoundationE2EAppFixture : E2EAppFixture
             await page.FillFieldAsync("SenderEmail", "e2e@appfoundation.local");
             await page.FillFieldAsync("Server", smtpEndpoint.Host);
             await page.FillFieldAsync("Port", smtpEndpoint.Port.ToString());
+            // MailHog is a plaintext dev relay that does not offer STARTTLS, so encryption must be
+            // set to None explicitly — the admin page now defaults to required STARTTLS, which
+            // (correctly) fails closed against such a relay.
+            await page.Locator(".rz-dropdown[role='combobox']").ClickAsync();
+            await page.GetByRole(AriaRole.Option, new() { Name = "None (local relays only)" })
+                .ClickAsync();
             await page.FillFieldAsync("Username", "e2e");
             // MailHog needs no credentials, but the field is required on first save.
             await page.FillFieldAsync("Password", "e2e");
@@ -104,6 +110,9 @@ public sealed class AppFoundationE2EAppFixture : E2EAppFixture
             await Assertions
                 .Expect(page.Locator("[name='Port']"))
                 .ToHaveValueAsync(smtpEndpoint.Port.ToString());
+            await Assertions
+                .Expect(page.Locator(".rz-dropdown[role='combobox']"))
+                .ToHaveAttributeAsync("aria-label", "None (local relays only)");
 
             _emailConfigured = true;
         }

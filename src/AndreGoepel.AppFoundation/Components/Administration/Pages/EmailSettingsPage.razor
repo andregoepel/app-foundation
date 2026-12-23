@@ -42,6 +42,15 @@
                             <RadzenNumeric TValue="int" @bind-Value=@Input.Port Name="Port" Min="1" Max="65535" Style="width:120px" />
                         </FormField>
 
+                        <FormField Label="@T("EmailSettings.EncryptionLabel")" For="Encryption">
+                            <RadzenDropDown @bind-Value=@Input.Encryption
+                                            Name="Encryption"
+                                            Data=@encryptionOptions
+                                            TextProperty="Text"
+                                            ValueProperty="Value"
+                                            Style="width:100%" />
+                        </FormField>
+
                         <FormField Label="@T("EmailSettings.UsernameLabel")" For="Username">
                             <RadzenTextBox @bind-Value=@Input.Username Name="Username" Style="width:100%" />
                             <RadzenRequiredValidator Component="Username" Text="@T("EmailSettings.UsernameRequired")" />
@@ -61,10 +70,6 @@
                     </div>
 
                     <RadzenStack Orientation="Orientation.Horizontal" Gap="2rem" AlignItems="AlignItems.Center">
-                        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.6rem">
-                            <RadzenSwitch @bind-Value=@Input.UseSsl Name="UseSsl" />
-                            <RadzenLabel Text="@T("EmailSettings.UseSslLabel")" Component="UseSsl" />
-                        </RadzenStack>
                         <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.6rem">
                             <RadzenSwitch @bind-Value=@Input.Html Name="Html" />
                             <RadzenLabel Text="@T("EmailSettings.HtmlEmailsLabel")" Component="Html" />
@@ -120,8 +125,18 @@
     private bool isSaving;
     private bool isSendingTest;
     private string testRecipient = "";
+    private IReadOnlyList<EncryptionOption> encryptionOptions = [];
 
-    protected override Task OnInitializedAsync() => LoadSettingsAsync();
+    protected override async Task OnInitializedAsync()
+    {
+        encryptionOptions =
+        [
+            new(SmtpEncryption.StartTls, T("EmailSettings.EncryptionStartTls")),
+            new(SmtpEncryption.SslOnConnect, T("EmailSettings.EncryptionSslOnConnect")),
+            new(SmtpEncryption.None, T("EmailSettings.EncryptionNone")),
+        ];
+        await LoadSettingsAsync();
+    }
 
     private async Task LoadSettingsAsync()
     {
@@ -133,7 +148,7 @@
             SenderEmail = settings.SenderEmail,
             Server = settings.Server,
             Port = settings.Port,
-            UseSsl = settings.UseSsl,
+            Encryption = settings.Encryption,
             Username = settings.Username,
             Html = settings.Html,
         };
@@ -153,7 +168,7 @@
                     SenderEmail = model.SenderEmail,
                     Server = model.Server,
                     Port = model.Port,
-                    UseSsl = model.UseSsl,
+                    Encryption = model.Encryption,
                     Username = model.Username,
                     Html = model.Html,
                 },
@@ -229,7 +244,7 @@
 
         public int Port { get; set; } = 587;
 
-        public bool UseSsl { get; set; }
+        public SmtpEncryption Encryption { get; set; } = SmtpEncryption.StartTls;
 
         [Required]
         public string Username { get; set; } = "";
@@ -238,4 +253,6 @@
 
         public bool Html { get; set; } = true;
     }
+
+    private sealed record EncryptionOption(SmtpEncryption Value, string Text);
 }
