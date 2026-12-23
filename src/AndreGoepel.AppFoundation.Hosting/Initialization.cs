@@ -159,8 +159,7 @@ public static class Initialization
         {
             wolverine.ServiceName = options.WolverineServiceName;
 
-            wolverine.Policies.UseDurableInboxOnAllListeners();
-            wolverine.Policies.UseDurableOutboxOnAllSendingEndpoints();
+            ConfigureMessagingDurability(wolverine);
 
             wolverine.Discovery.IncludeAssembly(typeof(SendEmailMessageHandler).Assembly);
 
@@ -187,6 +186,18 @@ public static class Initialization
         builder.Services.AddHeaderPropagation();
 
         return builder;
+    }
+
+    // Enrolls Wolverine's messaging into durability. The first two policies cover external listeners and
+    // senders only; both deliberately skip local queues, which default to BufferedInMemory. MailMessage is
+    // handled in-process (a local queue), so UseDurableLocalQueues() is what persists it: without it a
+    // token-bearing mail (email confirmation, password reset) is lost on a crash/restart, breaking the
+    // at-least-once guarantee documented in TECHNICAL.md §5 (#370).
+    internal static void ConfigureMessagingDurability(WolverineOptions wolverine)
+    {
+        wolverine.Policies.UseDurableInboxOnAllListeners();
+        wolverine.Policies.UseDurableOutboxOnAllSendingEndpoints();
+        wolverine.Policies.UseDurableLocalQueues();
     }
 
     // Keys persist in Postgres via Marten and are encrypted at rest when a certificate is configured; without
