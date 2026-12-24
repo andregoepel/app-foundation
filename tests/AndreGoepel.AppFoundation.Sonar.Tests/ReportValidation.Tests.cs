@@ -253,6 +253,28 @@ public sealed class ReportValidationTests
         Assert.True(result.IsFailure);
     }
 
+    [Theory]
+    [InlineData("yes", true)]
+    [InlineData("partial", true)]
+    [InlineData("no", false)]
+    public async Task Coverage_RangeState_DeterminesExecutedSource(string covered, bool expected)
+    {
+        // Arrange
+        using var fixture = new RunnerFixture();
+
+        // Act
+        var result = await ReportValidation.CoverageAsync(
+            fixture.Coverage(covered: covered),
+            fixture.Root,
+            [],
+            null,
+            TestContext.Current.CancellationToken
+        );
+
+        // Assert
+        Assert.Equal(expected, result.IsSuccess);
+    }
+
     [Fact]
     public async Task Coverage_EmptyReport_Rejects()
     {

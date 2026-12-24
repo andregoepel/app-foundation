@@ -7,6 +7,19 @@ namespace AndreGoepel.AppFoundation.Sonar.Tests;
 public sealed class AnalysisRunnerTests
 {
     [Fact]
+    public async Task Run_PartialCoverageMergedAsCovered_Succeeds()
+    {
+        // Arrange
+        using var fixture = new RunnerFixture { Fault = "partial-coverage" };
+
+        // Act
+        var result = await fixture.RunAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.True(result.IsSuccess, result.Error);
+    }
+
+    [Fact]
     public async Task Run_CompleteEvidence_VerifiesGateAndCleansPrivateScannerState()
     {
         // Arrange

@@ -164,7 +164,7 @@ internal static partial class ReportValidation
                     continue;
 
                 mapped.Add(relative);
-                if ((string?)range.Attribute("covered") == "yes")
+                if ((string?)range.Attribute("covered") is "yes" or "partial")
                     executed.Add(relative);
             }
         }
