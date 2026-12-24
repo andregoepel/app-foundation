@@ -73,7 +73,7 @@ internal sealed class RunnerFixture : IProcessRunner, ISonarClient, IDisposable
         File.WriteAllText(path, content);
     }
 
-    internal XDocument Coverage(bool checksum = true, bool covered = true)
+    internal XDocument Coverage(bool checksum = true, string covered = "yes")
     {
         var source = new XElement(
             "source_file",
@@ -92,7 +92,7 @@ internal sealed class RunnerFixture : IProcessRunner, ISonarClient, IDisposable
         var range = new XElement(
             "range",
             new XAttribute("source_id", "1"),
-            new XAttribute("covered", covered ? "yes" : "no")
+            new XAttribute("covered", covered)
         );
         var functions = new XElement(
             "functions",
@@ -223,13 +223,19 @@ internal sealed class RunnerFixture : IProcessRunner, ISonarClient, IDisposable
                 }
             }
 
-            Coverage(covered: Fault != "coverage").Save(Path.Combine(directory, "coverage.xml"));
+            var covered = Fault switch
+            {
+                "coverage" => "no",
+                "partial-coverage" => "partial",
+                _ => "yes",
+            };
+            Coverage(covered: covered).Save(Path.Combine(directory, "coverage.xml"));
             if (Fault == "source-change")
                 Write(Source, "class Changed {}\n");
         }
         else if (arguments.Contains("merge"))
         {
-            Coverage(checksum: false, covered: Fault != "merge")
+            Coverage(checksum: false, covered: Fault == "merge" ? "no" : "yes")
                 .Save(arguments[Array.IndexOf(arguments, "-o") + 1]);
         }
         else if (arguments.Contains("end"))
